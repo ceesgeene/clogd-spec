@@ -47,12 +47,46 @@
      number; they MUST NOT redefine canonical names or aliases. Which
      level-names are valid is checked after parsing, not by this grammar.
 
-  Vetoes:
+  Vetoes and pattern variables:
 
  11. A veto drops every record that matches any of its blocks, after rule
      evaluation, regardless of rule specificity. Vetoes are not allowed in
      group definitions (E_VETO_IN_GROUP).
+ 12. Each exclude variable is its own veto on "template". Include
+     variables of one scope (global, or one sink) are OR'd into a single
+     veto; every scope that has includes must be satisfied. An empty
+     pattern variable disables that pattern and overrides defaults; any
+     other empty variable counts as unset.
+
+  Variable names:
+
+ 13. Variables are discovered by scanning every name that starts with the
+     prefix, compared in uppercase. Names are classified in the order of
+     the alternatives of "rest" below: reserved names first, then known
+     sink names, longest first. A name that fits nothing is reported as
+     W_UNKNOWN_VARIABLE. Sinks named sinks, cli_sinks, level, group,
+     include or exclude are rejected (E_RESERVED_SINK).
 *)
+
+
+(* ── 0. Variable names ─────────────────────────────────────────── *)
+
+variable-name   = compact-name
+                | prefix , rest ;
+compact-name    = ? the prefix without its trailing "_" ? ;  (* LOG                          *)
+prefix          = ? "LOG_", unless configured ? ;
+
+rest            = "SINKS" | "CLI_SINKS" | "LEVEL"
+                | pattern-kind , [ "_" , ident ]        (* INCLUDE, EXCLUDE_DEPRECATIONS     *)
+                | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
+                | sink-ident , [ "_" , sink-suffix ] ;  (* STDERR, STDERR_FORMAT             *)
+sink-suffix     = pattern-kind , [ "_" , ident ]        (* SENTRY_INCLUDE_TIMEOUTS           *)
+                | option-ident ;                        (* anything else: an option          *)
+pattern-kind    = "INCLUDE" | "EXCLUDE" ;
+sink-ident      = ident ;                               (* a known sink, longest match       *)
+option-ident    = ident ;                               (* not INCLUDE/EXCLUDE[_…]           *)
+ident           = ident-char , { ident-char | "_" } ;
+ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 
 (* ── 1. Variable values ────────────────────────────────────────── *)
@@ -61,8 +95,9 @@ compact-value   = [ section , { ";" , section } ] ;     (* LOG                  
 directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>,
                                                            LOG_GROUP_<NAME>                  *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_CLI_SINKS          *)
-pattern-value   = pattern ;                             (* LOG_[<SINK>_]INCLUDE, _EXCLUDE:
-                                                           shorthand for vetoes on template  *)
+pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[_<NAME>],
+                                                           LOG_[<SINK>_]EXCLUDE[_<NAME>];
+                                                           empty = pattern disabled          *)
 
 
 (* ── 2. Sections (compact value) ───────────────────────────────── *)
