@@ -34,7 +34,8 @@
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
   9. "Lead" applies per fragment: each compact section, each LOG_<SINK>,
-     LOG_LEVEL and LOG_GROUP_<NAME> value, each group definition.
+     LOG_GROUP_<NAME> value, each group definition. LOG_LEVEL is an
+     implicit first fragment of every sink: a lone lead.
      Implementations concatenate parsed item lists, never raw strings,
      so every fragment can set its own default; the last one wins.
 
@@ -108,8 +109,8 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 (* ── 1. Variable values ────────────────────────────────────────── *)
 
 compact-value   = [ section , { ";" , section } ] ;     (* LOG                               *)
-directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>,
-                                                           LOG_GROUP_<NAME>                  *)
+directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
+level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>    *)
 context-value   = name ;                                (* LOG_CONTEXT                       *)
 ignore-value    = [ ignore-name , { "," , ignore-name } ] ;
