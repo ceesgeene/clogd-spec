@@ -24,8 +24,8 @@
   5. Quoted text has no escape sequences.
   6. Regex patterns use the RE2-compatible subset, written bare (no
      delimiters, inline flags only) and matched unanchored.
-  7. A leading "!" is reserved: before a sink key it is a toggle, before
-     "[" it is a veto. Channel, sink and group names never start with "!".
+  7. A leading "!" before "[" is a veto. Channel, sink and group names
+     never start with "!".
 
   Positional default:
 
@@ -81,10 +81,17 @@
      checked, never what is logged. The ignore list is the union of the
      implementation's built-in names and LOG_CLOGD_IGNORE_VARIABLES;
      names under CLOGD_ cannot be ignored.
+
+  Active sinks:
+
+ 16. The active set is LOG_SINKS_<CONTEXT>, else LOG_SINKS, else the
+     sinks named in LOG sections, else implementation-defined. A section
+     never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
+     sink whose effective directive can pass no record MUST NOT be built.
 *)
 
 
-(* ── 0. Variable names ─────────────────────────────────────────── *)
+(* ── 0. Variable names ───────────────────────────────────────── *)
 
 variable-name   = compact-name
                 | prefix , rest ;
@@ -106,12 +113,13 @@ ident           = ident-char , { ident-char | "_" } ;
 ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 
-(* ── 1. Variable values ────────────────────────────────────────── *)
+(* ── 1. Variable values ──────────────────────────────────────── *)
 
 compact-value   = [ section , { ";" , section } ] ;     (* LOG                               *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
-sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>    *)
+sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
+                                                           the set of active sinks           *)
 context-value   = name ;                                (* LOG_CONTEXT                       *)
 ignore-value    = [ ignore-name , { "," , ignore-name } ] ;
                                                         (* LOG_CLOGD_IGNORE_VARIABLES        *)
@@ -124,9 +132,7 @@ pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[
 
 (* ── 2. Sections (compact value) ───────────────────────────────── *)
 
-section         = keys , ":" , directive                (* each section is its own fragment  *)
-                | toggle ;
-toggle          = "!" , sink-key ;                      (* "!dblog", "!*": disable           *)
+section         = keys , ":" , directive ;              (* each section is its own fragment  *)
 keys            = sink-keys | group-keys ;              (* never mixed                       *)
 sink-keys       = sink-key , { "|" , sink-key } ;
 sink-key        = name | "*" ;                          (* "*" = every active sink           *)
@@ -152,7 +158,7 @@ channel         = channel-part , { channel-part } ;     (* exact name, or glob  
 channel-part    = name-char | char-class ;
 
 
-(* ── 4. Field filters ──────────────────────────────────────────── *)
+(* ── 4. Field filters ─────────────────────────────────────────── *)
 
 blocks          = "[" , block , { "|" , block } , "]" ; (* OR between blocks                 *)
 block           = "{" , filter , { "," , filter } , "}" ;  (* AND within a block             *)
