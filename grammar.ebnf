@@ -65,13 +65,21 @@
      the alternatives of "rest" below: reserved names first, then known
      sink names, longest first. A name that fits nothing is reported as
      W_UNKNOWN_VARIABLE. Sinks named sinks, context, level, group,
-     include or exclude are rejected (E_RESERVED_SINK).
+     include, exclude or clogd are rejected (E_RESERVED_SINK). Names
+     listed in the ignore list are skipped before classification.
 
   Context:
 
  14. The context is an identifier fixed per process: "web", "cli", or one
      the implementation adds. LOG_CONTEXT overrides detection. The context
      selects LOG_SINKS_<CONTEXT> and is the reserved field "context".
+
+  Meta settings:
+
+ 15. Names under CLOGD_ configure how the configuration is read and
+     checked, never what is logged. The ignore list is the union of the
+     implementation's built-in names and LOG_CLOGD_IGNORE_VARIABLES;
+     names under CLOGD_ cannot be ignored.
 *)
 
 
@@ -84,6 +92,7 @@ prefix          = ? "LOG_", unless configured ? ;
 
 rest            = "SINKS" , [ "_" , ident ]            (* SINKS, SINKS_CLI                  *)
                 | "CONTEXT" | "LEVEL"
+                | "CLOGD_" , ident                      (* CLOGD_IGNORE_VARIABLES            *)
                 | pattern-kind , [ "_" , ident ]        (* INCLUDE, EXCLUDE_DEPRECATIONS     *)
                 | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
                 | sink-ident , [ "_" , sink-suffix ] ;  (* STDERR, STDERR_FORMAT             *)
@@ -103,6 +112,10 @@ directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>
                                                            LOG_GROUP_<NAME>                  *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>    *)
 context-value   = name ;                                (* LOG_CONTEXT                       *)
+ignore-value    = [ ignore-name , { "," , ignore-name } ] ;
+                                                        (* LOG_CLOGD_IGNORE_VARIABLES        *)
+ignore-name     = ignore-char , { ignore-char } ;       (* without prefix; * and ? allowed   *)
+ignore-char     = ? "A" to "Z", "0" to "9", "_", "*", "?" ? ;
 pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[_<NAME>],
                                                            LOG_[<SINK>_]EXCLUDE[_<NAME>];
                                                            empty = pattern disabled          *)
