@@ -64,8 +64,14 @@
      prefix, compared in uppercase. Names are classified in the order of
      the alternatives of "rest" below: reserved names first, then known
      sink names, longest first. A name that fits nothing is reported as
-     W_UNKNOWN_VARIABLE. Sinks named sinks, cli_sinks, level, group,
+     W_UNKNOWN_VARIABLE. Sinks named sinks, context, level, group,
      include or exclude are rejected (E_RESERVED_SINK).
+
+  Context:
+
+ 14. The context is an identifier fixed per process: "web", "cli", or one
+     the implementation adds. LOG_CONTEXT overrides detection. The context
+     selects LOG_SINKS_<CONTEXT> and is the reserved field "context".
 *)
 
 
@@ -76,7 +82,8 @@ variable-name   = compact-name
 compact-name    = ? the prefix without its trailing "_" ? ;  (* LOG                          *)
 prefix          = ? "LOG_", unless configured ? ;
 
-rest            = "SINKS" | "CLI_SINKS" | "LEVEL"
+rest            = "SINKS" , [ "_" , ident ]            (* SINKS, SINKS_CLI                  *)
+                | "CONTEXT" | "LEVEL"
                 | pattern-kind , [ "_" , ident ]        (* INCLUDE, EXCLUDE_DEPRECATIONS     *)
                 | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
                 | sink-ident , [ "_" , sink-suffix ] ;  (* STDERR, STDERR_FORMAT             *)
@@ -94,7 +101,8 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 compact-value   = [ section , { ";" , section } ] ;     (* LOG                               *)
 directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>,
                                                            LOG_GROUP_<NAME>                  *)
-sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_CLI_SINKS          *)
+sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>    *)
+context-value   = name ;                                (* LOG_CONTEXT                       *)
 pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[_<NAME>],
                                                            LOG_[<SINK>_]EXCLUDE[_<NAME>];
                                                            empty = pattern disabled          *)
@@ -141,7 +149,7 @@ match           = [ "?" ] , field , ( "=~" | "!~" ) , pattern ;
                                                         (* "?": a missing field counts as a
                                                            match                             *)
 field           = segment , { "." , segment } ;         (* reserved: message, template,
-                                                           channel, level                    *)
+                                                           channel, level, context           *)
 segment         = segment-char , { segment-char } ;
 
 value           = quoted | bare-value ;                 (* exact, or glob if it has * ? [    *)
