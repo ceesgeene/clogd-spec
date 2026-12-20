@@ -24,27 +24,34 @@
   5. Quoted text has no escape sequences.
   6. Regex patterns use the RE2-compatible subset, written bare (no
      delimiters, inline flags only) and matched unanchored.
+  7. A leading "!" is reserved: before a sink key it is a toggle, before
+     "[" it is a veto. Channel, sink and group names never start with "!".
 
   Positional default:
 
-  7. The lead of a directive is its first item. A lead that is a single
-     bare word (no "=", "|", "@", "[") is ALWAYS a default level, never a
-     channel. If it is not a known level name, it is reported as
+  8. The lead of a directive is its first item. A lead that is a single
+     bare word (no "=", "|", "@", "[", "!") is ALWAYS a default level,
+     never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
-  8. "Lead" applies per fragment: each compact section, each LOG_<SINK>,
+  9. "Lead" applies per fragment: each compact section, each LOG_<SINK>,
      LOG_LEVEL and LOG_GROUP_<NAME> value, each group definition.
      Implementations concatenate parsed item lists, never raw strings,
      so every fragment can set its own default; the last one wins.
 
   Levels:
 
-  9. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
+ 10. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
      higher = more severe); a record passes when its severity is at least
      the threshold. The canonical names below are valid everywhere.
      Implementations MAY declare additional level names with a severity
      number; they MUST NOT redefine canonical names or aliases. Which
-     level-names are valid is therefore checked after parsing, not by
-     this grammar.
+     level-names are valid is checked after parsing, not by this grammar.
+
+  Vetoes:
+
+ 11. A veto drops every record that matches any of its blocks, after rule
+     evaluation, regardless of rule specificity. Vetoes are not allowed in
+     group definitions (E_VETO_IN_GROUP).
 *)
 
 
@@ -54,12 +61,15 @@ compact-value   = [ section , { ";" , section } ] ;     (* LOG                  
 directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>,
                                                            LOG_GROUP_<NAME>                  *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_CLI_SINKS          *)
-pattern-value   = pattern ;                             (* LOG_[<SINK>_]INCLUDE, _EXCLUDE    *)
+pattern-value   = pattern ;                             (* LOG_[<SINK>_]INCLUDE, _EXCLUDE:
+                                                           shorthand for vetoes on template  *)
 
 
 (* ── 2. Sections (compact value) ───────────────────────────────── *)
 
-section         = keys , ":" , directive ;              (* each section is its own fragment  *)
+section         = keys , ":" , directive                (* each section is its own fragment  *)
+                | toggle ;
+toggle          = "!" , sink-key ;                      (* "!dblog", "!*": disable           *)
 keys            = sink-keys | group-keys ;              (* never mixed                       *)
 sink-keys       = sink-key , { "|" , sink-key } ;
 sink-key        = name | "*" ;                          (* "*" = every active sink           *)
@@ -73,8 +83,10 @@ directive       = [ lead , { "," , item } ] ;
 lead            = default-level                         (* single bare word: always a level  *)
                 | item ;
 default-level   = level-name ;
-item            = target , [ "=" , level-name ] ;       (* no level: "all" in a directive,
+item            = veto
+                | target , [ "=" , level-name ] ;       (* no level: "all" in a directive,
                                                            the group default in a group      *)
+veto            = "!" , blocks ;                        (* drop when any block matches       *)
 target          = names , [ blocks ]
                 | blocks ;                              (* blocks only: any channel          *)
 names           = alt , { "|" , alt } ;
