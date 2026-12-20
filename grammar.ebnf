@@ -1,0 +1,141 @@
+(*
+  CLOGD — Compact Log Directives
+  Grammar, version 0.1.0-draft
+  Notation: ISO/IEC 14977 EBNF.
+
+  Lexical rules not expressed below:
+
+  1. Whitespace around every token and separator is ignored. Whitespace
+     inside a name, channel, segment or bare value is kept
+     ("page not found").
+  2. Separators only count at the top level of their context: inside
+     "[ ]", "{ }" and '" "' the outer separators are ordinary characters.
+     From loosest to tightest:
+       ";"  sections            (compact value only)
+       ":"  keys → directive    (first top-level occurrence)
+       ","  items / filters
+       "="  target → level      (last top-level occurrence)
+       "|"  alternatives        (keys, names, blocks, values)
+  3. A "[" directly followed by "{" opens a field block; it MUST be the
+     "[" that matches the target's final "]". Any other "[" in a channel
+     or value starts a glob character class.
+  4. Level names, sink names and group names are case-insensitive.
+     Channels, field names and values are case-sensitive. Input is UTF-8.
+  5. Quoted text has no escape sequences.
+  6. Regex patterns use the RE2-compatible subset, written bare (no
+     delimiters, inline flags only) and matched unanchored.
+
+  Positional default:
+
+  7. The lead of a directive is its first item. A lead that is a single
+     bare word (no "=", "|", "@", "[") is ALWAYS a default level, never a
+     channel. If it is not a known level name, it is reported as
+     E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
+  8. "Lead" applies per fragment: each compact section, each LOG_<SINK>,
+     LOG_LEVEL and LOG_GROUP_<NAME> value, each group definition.
+     Implementations concatenate parsed item lists, never raw strings,
+     so every fragment can set its own default; the last one wins.
+
+  Levels:
+
+  9. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
+     higher = more severe); a record passes when its severity is at least
+     the threshold. The canonical names below are valid everywhere.
+     Implementations MAY declare additional level names with a severity
+     number; they MUST NOT redefine canonical names or aliases. Which
+     level-names are valid is therefore checked after parsing, not by
+     this grammar.
+*)
+
+
+(* ── 1. Variable values ────────────────────────────────────────── *)
+
+compact-value   = [ section , { ";" , section } ] ;     (* LOG                               *)
+directive-value = directive ;                           (* LOG_LEVEL, LOG_<SINK>,
+                                                           LOG_GROUP_<NAME>                  *)
+sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_CLI_SINKS          *)
+pattern-value   = pattern ;                             (* LOG_[<SINK>_]INCLUDE, _EXCLUDE    *)
+
+
+(* ── 2. Sections (compact value) ───────────────────────────────── *)
+
+section         = keys , ":" , directive ;              (* each section is its own fragment  *)
+keys            = sink-keys | group-keys ;              (* never mixed                       *)
+sink-keys       = sink-key , { "|" , sink-key } ;
+sink-key        = name | "*" ;                          (* "*" = every active sink           *)
+group-keys      = group-ref , { "|" , group-ref } ;
+group-ref       = "@" , name ;
+
+
+(* ── 3. Directives ─────────────────────────────────────────────── *)
+
+directive       = [ lead , { "," , item } ] ;
+lead            = default-level                         (* single bare word: always a level  *)
+                | item ;
+default-level   = level-name ;
+item            = target , [ "=" , level-name ] ;       (* no level: "all" in a directive,
+                                                           the group default in a group      *)
+target          = names , [ blocks ]
+                | blocks ;                              (* blocks only: any channel          *)
+names           = alt , { "|" , alt } ;
+alt             = group-ref | channel ;
+channel         = channel-part , { channel-part } ;     (* exact name, or glob               *)
+channel-part    = name-char | char-class ;
+
+
+(* ── 4. Field filters ──────────────────────────────────────────── *)
+
+blocks          = "[" , block , { "|" , block } , "]" ; (* OR between blocks                 *)
+block           = "{" , filter , { "," , filter } , "}" ;  (* AND within a block             *)
+filter          = presence | comparison | match ;
+presence        = [ "!" ] , field ;                     (* present / absent                  *)
+comparison      = [ "?" ] , field , ( "=" | "!=" ) , value , { "|" , value } ;
+match           = [ "?" ] , field , ( "=~" | "!~" ) , pattern ;
+                                                        (* "?": a missing field counts as a
+                                                           match                             *)
+field           = segment , { "." , segment } ;         (* reserved: message, template,
+                                                           channel, level                    *)
+segment         = segment-char , { segment-char } ;
+
+value           = quoted | bare-value ;                 (* exact, or glob if it has * ? [    *)
+bare-value      = value-part , { value-part } ;
+value-part      = value-char | char-class ;
+
+pattern         = quoted | bare-pattern ;               (* quote any pattern that contains
+                                                           , | [ ] { }                       *)
+bare-pattern    = value-char , { value-char } ;
+
+
+(* ── 5. Levels ─────────────────────────────────────────────────── *)
+
+level-name      = name ;                                (* canonical-level, or a name the
+                                                           implementation declares           *)
+
+canonical-level =                                       (* severity on the OTel scale:       *)
+                  "off" | "none"                        (*   above every level               *)
+                | "all"                                 (*    1                              *)
+                | "trace"                               (*    1                              *)
+                | "debug"                               (*    5                              *)
+                | "info"                                (*    9                              *)
+                | "notice"                              (*   10                              *)
+                | "warning" | "warn"                    (*   13                              *)
+                | "error" | "err"                       (*   17                              *)
+                | "critical" | "crit" | "fatal"         (*   21                              *)
+                | "alert"                               (*   22                              *)
+                | "emergency" | "emerg" ;               (*   23                              *)
+
+
+(* ── 6. Lexical ────────────────────────────────────────────────── *)
+
+name            = name-char , { name-char } ;
+quoted          = '"' , { quoted-char } , '"' ;
+
+char-class      = "[" , [ "!" ] , class-char , { class-char } , "]" ;
+                                                        (* [abc], [a-z], [!abc]; never
+                                                           directly followed by "{"          *)
+
+name-char       = ? any character except ; : , = | [ ] { } " ? ;
+segment-char    = ? any character except . , = ! ~ ? | [ ] { } " ? ;
+value-char      = ? any character except , | [ ] { } " ? ;
+class-char      = ? any character except ] ? ;
+quoted-char     = ? any character except " ? ;
