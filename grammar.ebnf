@@ -92,12 +92,12 @@
 
   Layout:
 
- 17. In a compact value, a section also ends at a line break when the
-     next non-empty, non-comment line contains a top-level ":".
-     Indentation has no meaning. A line whose first non-whitespace
-     character is "#" is a comment; there are no end-of-line comments.
-     A line break inside a name, channel or unquoted value is
-     E_MISSING_SEPARATOR.
+ 17. Sections are always separated by ";". Line breaks are only
+     whitespace, so indentation and line layout have no meaning.
+     Blank lines and comment lines (section 6) are ignored like
+     whitespace; there are no end-of-line comments. A line break inside
+     a name, channel or unquoted value, or a top-level ":" inside a
+     directive (usually a missing ";"), is E_MISSING_SEPARATOR.
 *)
 
 
@@ -125,9 +125,7 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 (* ── 1. Variable values ──────────────────────────────────────── *)
 
-compact-value   = [ section , { section-break , section } ] ;
-                                                        (* LOG                               *)
-section-break   = ";" | line-break ;                    (* line break: see rule 17           *)
+compact-value   = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
@@ -227,3 +225,10 @@ value-char      = ? any character except , | [ ] { } " ? ;
 class-char      = ? any character except ] ? ;
 quoted-char     = ? any character except " ? ;
 line-break      = ? LF or CR LF ? ;
+whitespace      = ? space or horizontal tab ? | line-break ;
+blank-line      = { whitespace - line-break } , line-break ;
+comment-line    = { whitespace - line-break } , "#" , { comment-char } , line-break ;
+comment-char    = ? any character except LF and CR ? ;
+                                                        (* whitespace, blank-line and
+                                                           comment-line may occur between any
+                                                           two tokens and are ignored        *)
