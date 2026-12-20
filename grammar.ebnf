@@ -5,9 +5,10 @@
 
   Lexical rules not expressed below:
 
-  1. Whitespace around every token and separator is ignored. Whitespace
-     inside a name, channel, segment or bare value is kept
-     ("page not found").
+  1. Whitespace, including line breaks, around every token and separator
+     is ignored. Whitespace inside a name, channel, segment or bare value
+     is kept ("page not found"); a line break there is not allowed
+     (rule 17).
   2. Separators only count at the top level of their context: inside
      "[ ]", "{ }" and '" "' the outer separators are ordinary characters.
      From loosest to tightest:
@@ -88,17 +89,26 @@
      sinks named in LOG sections, else implementation-defined. A section
      never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
      sink whose effective directive can pass no record MUST NOT be built.
+
+  Layout:
+
+ 17. In a compact value, a section also ends at a line break when the
+     next non-empty, non-comment line contains a top-level ":".
+     Indentation has no meaning. A line whose first non-whitespace
+     character is "#" is a comment; there are no end-of-line comments.
+     A line break inside a name, channel or unquoted value is
+     E_MISSING_SEPARATOR.
 *)
 
 
-(* ── 0. Variable names ───────────────────────────────────────── *)
+(* ── 0. Variable names ─────────────────────────────────────────── *)
 
 variable-name   = compact-name
                 | prefix , rest ;
 compact-name    = ? the prefix without its trailing "_" ? ;  (* LOG                          *)
 prefix          = ? "LOG_", unless configured ? ;
 
-rest            = "SINKS" , [ "_" , ident ]            (* SINKS, SINKS_CLI                  *)
+rest            = "SINKS" , [ "_" , ident ]             (* SINKS, SINKS_CLI                  *)
                 | "CONTEXT" | "LEVEL"
                 | "CLOGD_" , ident                      (* CLOGD_IGNORE_VARIABLES            *)
                 | pattern-kind , [ "_" , ident ]        (* INCLUDE, EXCLUDE_DEPRECATIONS     *)
@@ -115,7 +125,9 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 (* ── 1. Variable values ──────────────────────────────────────── *)
 
-compact-value   = [ section , { ";" , section } ] ;     (* LOG                               *)
+compact-value   = [ section , { section-break , section } ] ;
+                                                        (* LOG                               *)
+section-break   = ";" | line-break ;                    (* line break: see rule 17           *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
@@ -142,7 +154,7 @@ group-ref       = "@" , name ;
 
 (* ── 3. Directives ─────────────────────────────────────────────── *)
 
-directive       = [ lead , { "," , item } ] ;
+directive       = [ lead ] , { "," , [ item ] } ;       (* empty items are ignored           *)
 lead            = default-level                         (* single bare word: always a level  *)
                 | item ;
 default-level   = level-name ;
@@ -214,3 +226,4 @@ segment-char    = ? any character except . , = ! ~ ? | [ ] { } " ? ;
 value-char      = ? any character except , | [ ] { } " ? ;
 class-char      = ? any character except ] ? ;
 quoted-char     = ? any character except " ? ;
+line-break      = ? LF or CR LF ? ;
