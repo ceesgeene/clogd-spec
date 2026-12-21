@@ -62,31 +62,30 @@
 
   Variable names:
 
- 13. Variables are discovered by scanning every name that starts with the
-     prefix, compared in uppercase. Names are classified in the order of
-     the alternatives of "rest" below: reserved names first, then known
-     sink names, longest first. A name that fits nothing is reported as
-     W_UNKNOWN_VARIABLE. Sinks named sinks, context, level, group,
-     include, exclude or clogd are rejected (E_RESERVED_SINK). Names
-     listed in the ignore list are skipped before classification.
+ 13. Variables are looked up by name, compared in uppercase: the fixed
+     names, LOG_<SINK> and the declared options of each active sink, and
+     LOG_GROUP_<NAME> of each referenced group. Only pattern variables
+     are found by prefix (INCLUDE_ and EXCLUDE_, globally and after each
+     active sink). No other name is read; reporting unread names as
+     W_UNKNOWN_VARIABLE is an opt-in lint. Sinks named sinks, context,
+     level, group, include, exclude or clogd, or starting with include_
+     or exclude_, are rejected (E_RESERVED_SINK).
 
   Context:
 
- 14. The context is an identifier fixed per process: "web", "cli", or one
-     the implementation adds. LOG_CONTEXT overrides detection. The context
-     selects LOG_SINKS_<CONTEXT> and is the reserved field "context".
+ 14. The context is an optional identifier fixed per process ("web",
+     "cli" or another), set by the integration or by LOG_CONTEXT, never
+     inferred. When set, it selects LOG_SINKS_<CONTEXT> and is the reserved field "context".
 
-  Meta settings:
+  Reserved names:
 
- 15. Names under CLOGD_ configure how the configuration is read and
-     checked, never what is logged. The ignore list is the union of the
-     implementation's built-in names and LOG_CLOGD_IGNORE_VARIABLES;
-     names under CLOGD_ cannot be ignored.
+ 15. Names under CLOGD_ are reserved for meta settings in a later
+     version; none are defined, and none are read.
 
   Active sinks:
 
- 16. The active set is LOG_SINKS_<CONTEXT>, else LOG_SINKS, else the
-     sinks named in LOG sections, else implementation-defined. A section
+ 16. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
+     else LOG_SINKS, else the sinks named in LOG sections, else implementation-defined. A section
      never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
      sink whose effective directive can pass no record MUST NOT be built.
 
@@ -110,15 +109,15 @@ prefix          = ? "LOG_", unless configured ? ;
 
 rest            = "SINKS" , [ "_" , ident ]             (* SINKS, SINKS_CLI                  *)
                 | "CONTEXT" | "LEVEL"
-                | "CLOGD_" , ident                      (* CLOGD_IGNORE_VARIABLES            *)
                 | pattern-kind , [ "_" , ident ]        (* INCLUDE, EXCLUDE_DEPRECATIONS     *)
                 | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
                 | sink-ident , [ "_" , sink-suffix ] ;  (* STDERR, STDERR_FORMAT             *)
 sink-suffix     = pattern-kind , [ "_" , ident ]        (* SENTRY_INCLUDE_TIMEOUTS           *)
                 | option-ident ;                        (* anything else: an option          *)
 pattern-kind    = "INCLUDE" | "EXCLUDE" ;
-sink-ident      = ident ;                               (* a known sink, longest match       *)
-option-ident    = ident ;                               (* not INCLUDE/EXCLUDE[_…]           *)
+sink-ident      = ident ;                               (* an active sink                    *)
+option-ident    = ident ;                               (* declared by the sink; not
+                                                           INCLUDE/EXCLUDE[_…]               *)
 ident           = ident-char , { ident-char | "_" } ;
 ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
@@ -131,10 +130,6 @@ level-value     = level-name ;                          (* LOG_LEVEL: base for e
 sink-list-value = [ name , { "," , name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
                                                            the set of active sinks           *)
 context-value   = name ;                                (* LOG_CONTEXT                       *)
-ignore-value    = [ ignore-name , { "," , ignore-name } ] ;
-                                                        (* LOG_CLOGD_IGNORE_VARIABLES        *)
-ignore-name     = ignore-char , { ignore-char } ;       (* without prefix; * and ? allowed   *)
-ignore-char     = ? "A" to "Z", "0" to "9", "_", "*", "?" ? ;
 pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[_<NAME>],
                                                            LOG_[<SINK>_]EXCLUDE[_<NAME>];
                                                            empty = pattern disabled          *)
