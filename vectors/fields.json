@@ -315,6 +315,33 @@
     ]
   },
   {
+    "name": "a range with spaces is text",
+    "profile": "fields",
+    "env": {
+      "LOG_STDERR": "warning, {status=500 .. 599}=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "x",
+        "level": "debug",
+        "fields": {
+          "status": 503
+        },
+        "expect": false
+      },
+      {
+        "channel": "x",
+        "level": "debug",
+        "fields": {
+          "status": "500 .. 599"
+        },
+        "expect": true
+      }
+    ]
+  },
+  {
     "name": "an inverted numeric range",
     "profile": "fields",
     "env": {

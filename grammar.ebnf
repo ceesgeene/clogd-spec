@@ -240,9 +240,12 @@ span-name       = quoted | span-char , { span-char } ;  (* glob allowed         
 filter          = presence | comparison | numeric | match ;
 presence        = [ "!" ] , field ;                     (* present / absent                  *)
 comparison      = [ "?" ] , field , ( "=" | "!=" ) , alternative , { "|" , alternative } ;
-alternative     = number , ".." , number                (* numeric range, both ends included;
-                                                           min above max: E_INVALID_FIELD_FILTER *)
+alternative     = range                                 (* a bare value that is a range is
+                                                           always a range; quoted it is text *)
                 | value ;
+range           = ? number , ".." , number, with no whitespace in between ? ;
+                                                        (* numeric, both ends included;
+                                                           min above max: E_INVALID_FIELD_FILTER *)
 numeric         = [ "?" ] , field , ( "<=" | ">=" | "<" | ">" ) , number ;
                                                         (* numeric order; a field that is
                                                            not a number never matches        *)
