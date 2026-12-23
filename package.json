@@ -1,0 +1,18 @@
+{
+  "name": "@clogd/spec",
+  "version": "0.1.0",
+  "description": "The CLOGD (Compact Log Directives) conformance vectors, for implementations' tests.",
+  "license": "MIT",
+  "keywords": ["logging", "configuration", "environment", "clogd", "conformance", "test-vectors"],
+  "homepage": "https://github.com/clogd/clogd-spec",
+  "repository": { "type": "git", "url": "git+https://github.com/clogd/clogd-spec.git" },
+  "bugs": "https://github.com/clogd/clogd-spec/issues",
+  "files": ["vectors/*.json", "vectors.schema.json", "grammar.ebnf"],
+  "exports": {
+    "./vectors/*.json": "./vectors/*.json",
+    "./vectors.schema.json": "./vectors.schema.json",
+    "./grammar.ebnf": "./grammar.ebnf",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": { "access": "public" }
+}
