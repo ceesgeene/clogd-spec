@@ -3,11 +3,155 @@
 **Keep your sinks unclogged.**
 
 CLOGD is a framework-agnostic specification for configuring logging through
-environment variables: which sinks receive logs, and per sink which channels,
-levels, fields and messages get through.
+environment variables: which sinks are active, and per sink a directive that
+sets levels per channel, with optional field, message and span filters.
 
-It extends the familiar `RUST_LOG` / tracing `EnvFilter` syntax with sinks,
-named groups, `|` alternatives, glob channels and field filters, so one
-string can do what usually takes a logging config file.
+```bash
+LOG_SINKS=stderr,sentry
+LOG_STDERR='info, app=debug, !~"^Health check"'
+LOG_SENTRY='error, !php{type=deprecation}'
+```
+
+- `LOG_SINKS` turns on two sinks.
+- stderr gets `info` and up, `debug` and up for the `app` channel, and never a
+  record whose message template starts with "Health check".
+- Sentry gets `error` and up, except deprecations from the `php` channel.
+
+The same configuration fits in one variable, one section per sink:
+
+```bash
+LOG='stderr: info, app=debug, !~"^Health check";
+     sentry: error, !php{type=deprecation}'
+```
+
+Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,
+`hyper::proto=debug`, the `/regex` suffix and span filters such as
+`[request{user=5}]` mean the same). CLOGD adds sinks, level ranges, named
+groups, `|` alternatives, glob channels, field filters with regexes, vetoes and
+pattern items. Levels are OpenTelemetry severity numbers.
 
 > **Status:** 0.1.0-draft. The syntax may still change.
+
+CLOGD is pronounced like "clogged" and written CLOGD, or `clogd` in package
+names; in conversation, "log directives" is fine. It is not a daemon, and it is
+unrelated to CLEF (Serilog's Compact Log Event Format): CLEF defines what a log
+event looks like, CLOGD decides which events reach which sink.
+
+## Profiles
+
+Every implementation implements Core; the extended profiles are optional.
+All of them parse the full grammar, so a value never parses differently between
+implementations; a missing profile reports `E_UNSUPPORTED`.
+
+| Profile  | Requires | Adds |
+| -------- | -------- | ---- |
+| Core     | —        | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes `!name`, error handling |
+| Fields   | Core     | field blocks after a target (`app{uid=1}`), comparisons, `?`, field blocks in vetoes `!{…}` |
+| Patterns | Core     | pattern items `~P` and `!~P`, directive patterns, the `/regex` suffix, include and exclude variables |
+| Spans    | Fields   | span blocks (`[name]`, `[name{…}]`, `[{…}]`) in rules and vetoes |
+
+## This repository
+
+```
+clogd-spec/
+├── grammar.ebnf          the grammar, ISO/IEC 14977 EBNF (normative)
+├── vectors/
+│   ├── core.yaml         the conformance vectors, one file per profile
+│   ├── core.json         built from the YAML; what runners read
+│   └── …                 fields, patterns, spans
+├── vectors.schema.json   JSON Schema of a vector file
+├── build.py              YAML → JSON, with a lint and the schema check
+├── composer.json         the clogd/spec package
+├── package.json          the @clogd/spec package
+├── Cargo.toml, src/      the clogd-spec crate
+└── LICENSE
+```
+
+The full specification text is not in this repository yet. Where the grammar
+and other text differ, `grammar.ebnf` wins.
+
+## Conformance vectors
+
+Each vector sets environment variables, then checks the diagnostics, the active
+sinks, the effective directives and whether given records pass. An
+implementation conforms to a profile when it passes every vector labelled with
+that profile and with the profiles it requires. A runner also loads each export
+form of a configuration (effective, expanded and compact) and checks that it
+gives the same result. `vectors.schema.json` describes every key.
+
+```yaml
+- name: level range splits stdout and stderr
+  profile: core
+  env:
+    LOG_SINKS: stdout,stderr
+    LOG_STDOUT: info..warning
+    LOG_STDERR: error
+  sink: stdout
+  cases:
+  - {channel: app, level: debug,   expect: false}
+  - {channel: app, level: info,    expect: true}
+  - {channel: app, level: warning, expect: true}
+  - {channel: app, level: error,   expect: false}
+```
+
+The vectors are published as packages that hold only the built JSON, the schema
+and the grammar. Pin one as a dev-dependency:
+
+**PHP**
+
+```bash
+composer require --dev clogd/spec
+```
+
+```php
+$vectors = json_decode(file_get_contents('vendor/clogd/spec/vectors/core.json'), true);
+```
+
+**JavaScript**
+
+```bash
+npm install --save-dev @clogd/spec
+```
+
+```js
+import core from '@clogd/spec/vectors/core.json' with { type: 'json' };
+```
+
+**Rust**
+
+```toml
+[dev-dependencies]
+clogd-spec = "0.1"
+```
+
+```rust
+for (file, json) in clogd_spec::VECTORS {
+    // run every vector in `json`
+}
+```
+
+## Implementations
+
+| Language | Packages | Status |
+| -------- | -------- | ------ |
+| PHP      | `clogd/core` (Core), `clogd/extended` (Fields, Patterns, Spans) | in development |
+| Rust     | `clogd`, and `clogd-log` for the `log` crate | in development |
+| JavaScript, Python, Go, Java | — | designed |
+
+## Contributing
+
+Vectors are written in YAML, because people read and edit them, and published
+as JSON, which every language parses the same way.
+
+1. Edit `vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
+   YAML would read them as booleans, and the lint refuses that.
+2. Run `python3 build.py` to write the JSON. It needs PyYAML and jsonschema.
+3. Commit the YAML and the JSON together. `python3 build.py --check` fails when
+   a JSON file is missing or out of date, or a vector breaks the schema.
+
+A release sets the same version in `Cargo.toml` and `package.json`, then tags
+it (`v0.1.0`); Composer takes the version from the tag.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
