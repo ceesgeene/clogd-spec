@@ -4,6 +4,7 @@
 /conformance/*.yaml          export-ignore
 /spec/*.md                   export-ignore
 /.gitignore                  export-ignore
+/.editorconfig               export-ignore
 /.gitattributes              export-ignore
 /.github                     export-ignore
 /packages/php/SpecTest.php   export-ignore
