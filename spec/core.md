@@ -8,14 +8,14 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 
 | Variable | Format | Example |
 | --- | --- | --- |
-| `LOG` | Compact form: sections `keys:directive` separated by `;` | `stderr\|sentry:notice,@noise;dblog:off,@audit` |
+| `LOG` | Compact form: sections `keys:directive` separated by `;` | `stderr\|sentry:notice,@noise;file:off,@audit` |
 | `LOG_CONTEXT` | Sets the context (optional) | `worker` |
-| `LOG_SINKS` | Comma-separated active sinks | `stderr,dblog,sentry` |
+| `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
 | `LOG_SINKS_<CONTEXT>` | Active sinks in one context; replaces `LOG_SINKS` there | `LOG_SINKS_CLI=stderr,sentry` |
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
 | `LOG_<SINK>` | Directive for one sink; replaces everything else for that sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 | `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
-| `LOG_EXCLUDE[_<NAME>]` | Global message pattern; each one is a veto on the `template` | `LOG_EXCLUDE_DEPRECATIONS='^User deprecated'` |
+| `LOG_EXCLUDE[_<NAME>]` | Global message pattern; each one is a veto on the `template` | `LOG_EXCLUDE_DEPRECATIONS='^Deprecated'` |
 | `LOG_INCLUDE[_<NAME>]` | Global message pattern; a record must match one of them | `LOG_INCLUDE_ERRORS='(?i)error'` |
 | `LOG_<SINK>_EXCLUDE[_<NAME>]`, `_INCLUDE[_<NAME>]` | The same, for one sink | `LOG_SENTRY_INCLUDE_TIMEOUTS='(?i)timeout'` |
 | `LOG_<SINK>_<OPTION>` | Sink option; read only for options the sink declares, value implementation-defined | `LOG_STDERR_FORMAT=json` |
@@ -31,7 +31,7 @@ Implementations MUST read the configuration once, at configuration time, by look
 3. For each group referenced as `@name`, also inside other groups: `LOG_GROUP_<NAME>`.
 4. Pattern variables, the only names found by prefix: `LOG_EXCLUDE`, `LOG_INCLUDE` and every name starting with `LOG_EXCLUDE_` or `LOG_INCLUDE_`; for each active sink, `LOG_<SINK>_EXCLUDE`, `LOG_<SINK>_INCLUDE` and every name starting with `LOG_<SINK>_EXCLUDE_` or `LOG_<SINK>_INCLUDE_`.
 
-No other variable under the prefix is read. Variables that belong to other tools, such as Laravel’s `LOG_CHANNEL` or Spring’s `LOG_FILE`, need no configuration and cause no diagnostics, and neither does an option the sink does not declare.
+No other variable under the prefix is read. Variables that belong to other tools, such as Laravel’s `LOG_CHANNEL` or Spring’s `LOG_PATH`, need no configuration and cause no diagnostics, and neither does an option the sink does not declare.
 
 Because the fixed names and pattern prefixes come first, `sinks`, `context`, `level`, `group`, `include`, `exclude` and `clogd` cannot be sink names, and neither can names starting with `include_` or `exclude_` (`E_RESERVED_SINK`): `LOG_LEVEL` would otherwise be both the base level and the directive of a sink `level`. Sink options cannot be named `INCLUDE` or `EXCLUDE`, or start with `INCLUDE_` or `EXCLUDE_`. `clogd` stays reserved for meta settings under `LOG_CLOGD_` in a later version.
 
@@ -80,7 +80,7 @@ Separators, from loosest to tightest binding:
 
 Inside `[]`, `{}` and `""` the outer separators don't count. Whitespace around every token is trimmed. A target is its names, then an optional span block `[…]`, then an optional field block `{…}`; parsers find each block by scanning back from the end of the target, bracket- and quote-aware. `[`, `]`, `{` and `}` have no other meaning: globs have no character classes, so channel names never contain them.
 
-**Colons.** In `LOG`, the first top-level `:` of a section ends its key, and every section MUST have one (`E_SECTION_NO_KEY`). Sink and group names cannot contain a `:`, so the key always ends there. Every later `:` is part of a name: `hyper::proto=debug` and `app:db=info` are channel rules, in `LOG` and in `LOG_<SINK>` alike. One exception catches a forgotten `;`: a top-level `:` followed by whitespace or by the end of an item is `E_MISSING_SEPARATOR`, as in `stderr: info, dblog: error`, and the item is dropped. A `:` inside quotes, brackets or braces is never a separator.
+**Colons.** In `LOG`, the first top-level `:` of a section ends its key, and every section MUST have one (`E_SECTION_NO_KEY`). Sink and group names cannot contain a `:`, so the key always ends there. Every later `:` is part of a name: `hyper::proto=debug` and `app:db=info` are channel rules, in `LOG` and in `LOG_<SINK>` alike. One exception catches a forgotten `;`: a top-level `:` followed by whitespace or by the end of an item is `E_MISSING_SEPARATOR`, as in `stderr: info, file: error`, and the item is dropped. A `:` inside quotes, brackets or braces is never a separator.
 
 **Quoted channel names.** A channel name MAY be quoted, `"legacy/import, v2"=debug`, to hold any character, with the escapes of quoted text. A quoted name is an exact name, never a glob: `"a*"` matches only the channel `a*`. The quotes cover the whole name (`x"a"` is `E_INVALID_ITEM`), and `""` is `E_INVALID_ITEM`. A quoted first item is not a lead: `"app:db"` alone is a channel at all levels.
 
@@ -109,7 +109,7 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 2. A line break counts as whitespace; indentation and line layout have no meaning.
 3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name, field value or span name with `#` is quoted (`"app#1"`, `{color="#fff"}`), and a regex with `#` is a quoted pattern (`~"#\d+"`) rather than a `/regex` suffix. This keeps room for end-of-line comments in a later version.
 4. Empty items are ignored, so trailing commas are allowed.
-5. A forgotten comma or `;` is reported as `E_MISSING_SEPARATOR` (a line break inside a name, or a top-level `:` followed by whitespace inside a directive) instead of silently creating a channel such as `notice php`.
+5. A forgotten comma or `;` is reported as `E_MISSING_SEPARATOR` (a line break inside a name, or a top-level `:` followed by whitespace inside a directive) instead of silently creating a channel such as `notice runtime`.
 
 ```
 # Groups
@@ -117,18 +117,18 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 @noise: off, page not found, access denied, cron;
 
 *: @noise,
-   !~"^User deprecated";
+   !~"^Deprecated";
 
 stderr:
     notice,
     {uid=1}=debug,
     {roles=administrator}=debug,
     # a ":" inside quotes or brackets is not a separator
-    php{request_uri=~"^/admin:edit"}=debug,
+    runtime{request_uri=~"^/admin:edit"}=debug,
     ;
 
-sentry: error, php|mymodule_*=warning;
-dblog: off, @audit;
+sentry: error, runtime|plugin_*=warning;
+file: off, @audit;
 ```
 
 ### Glob matching
@@ -177,8 +177,8 @@ Each source replaces the previous one; nothing merges across sources. Within one
 
 ```bash
 # Incident: Sentry quota exhausted. Leave LOG and LOG_SINKS alone.
-LOG_SINKS=stderr,sentry,dblog
-LOG='stderr:notice,@noise; sentry:error,php=warning; dblog:off,@audit'
+LOG_SINKS=stderr,sentry,file
+LOG='stderr:notice,@noise; sentry:error,runtime=warning; file:off,@audit'
 LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
 ```
 
@@ -271,16 +271,16 @@ LOG_STDERR='warning, app=info, *~"User"=off, app~"User"=debug, app{uid=1}~"User"
 | `app`, “Saved” | `app=info` | No filtered rule matches; exact channel |
 | `app`, “User 5”, uid 2 | `app~"User"=debug` | Both filtered rules match; exact channel beats `*` |
 | `app`, “User 5”, uid 1 | `app{uid=1}~"User"=error` | Same channel; two filters beat one |
-| `php`, “User 5” | `*~"User"=off` | The only rule that matches |
+| `runtime`, “User 5” | `*~"User"=off` | The only rule that matches |
 
 The default applies only when no rule matches. Post-filtering follows from rule 5: `off,@audit,content=off` drops `content`.
 
 ### Vetoes
 
-A veto is an item `!` followed by channel names: `!php`, `!php|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `php=off` only sets the rule for `php`, and a filtered rule such as `*{request_id=abc}=debug` can still pass a `php` record; `!php` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
+A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a filtered rule such as `*{request_id=abc}=debug` can still pass a `runtime` record; `!runtime` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
 
 - Several vetoes act as OR: any one drops the record.
-- Vetoes carry no level (`!php=debug` is `E_INVALID_ITEM`) and no directive pattern, and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
+- Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`) and no directive pattern, and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
 - With the Fields and Spans profiles, a veto MAY add a span block and a field block after its names, or have only blocks; it then drops only the records that match all of it: `!app{uid=1}`, `![health_check]`, `![request]{status>=500}` (see the Fields chapter). With the Patterns profile, `!~P` drops records whose template matches (see the Patterns chapter).
 - A veto that only names channels needs nothing but the channel. `mayAllow` MUST take it into account, and it MUST NOT make a filter need a record.
 
@@ -293,7 +293,7 @@ The vetoes of a sink are the union of the following; items 2 to 4 exist only wit
 
 `LOG_<SINK>` replaces the sink’s directive including its vetoes from `LOG`; the include and exclude variables always add to the result.
 
-|  | Rule `php=off` | Veto `!php` |
+|  | Rule `runtime=off` | Veto `!runtime` |
 | --- | --- | --- |
 | Overridden by a more specific rule | yes | no |
 | Can set a level | yes | no |

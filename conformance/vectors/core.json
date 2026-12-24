@@ -3,11 +3,11 @@
     "name": "group levels with post-filter",
     "profile": "core",
     "env": {
-      "LOG_SINKS": "dblog",
+      "LOG_SINKS": "file",
       "LOG_GROUP_AUDIT": "info, user, content=notice",
-      "LOG_DBLOG": "off, @audit, content=off"
+      "LOG_FILE": "off, @audit, content=off"
     },
-    "sink": "dblog",
+    "sink": "file",
     "cases": [
       {
         "channel": "user",
@@ -20,7 +20,7 @@
         "expect": false
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "expect": false
       }
@@ -40,7 +40,7 @@
         "expect": true
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "expect": false
       }
@@ -66,7 +66,7 @@
     "profile": "core",
     "env": {
       "LOG_SINKS": "stderr",
-      "LOG_SINKS_CLI": "stderr,dblog"
+      "LOG_SINKS_CLI": "stderr,file"
     },
     "sinks": [
       "stderr"
@@ -161,9 +161,9 @@
       "core"
     ],
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_STDERR": "warning, app=info, app{uid=1}=debug",
-      "LOG_DBLOG": "info, !{uid=1}"
+      "LOG_FILE": "info, !{uid=1}"
     },
     "sinks": [
       "stderr"
@@ -248,12 +248,12 @@
         "expect": false
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "warning",
         "expect": true
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "debug",
         "expect": false
       }
@@ -279,7 +279,7 @@
         "expect": false
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "expect": true
       }
@@ -303,7 +303,7 @@
     "name": "a colon before whitespace means a missing semicolon",
     "profile": "core",
     "env": {
-      "LOG": "stderr: info, dblog: error"
+      "LOG": "stderr: info, file: error"
     },
     "sink": "stderr",
     "diagnostics": [
@@ -314,7 +314,7 @@
     "name": "a line break inside an item means a missing semicolon",
     "profile": "core",
     "env": {
-      "LOG": "stderr: info\ndblog: error"
+      "LOG": "stderr: info\nfile: error"
     },
     "sink": "stderr",
     "diagnostics": [
@@ -441,7 +441,7 @@
     "name": "comment lines",
     "profile": "core",
     "env": {
-      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\ndblog: info"
+      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\nfile: info"
     },
     "sink": "stderr",
     "diagnostics": [],
@@ -462,7 +462,7 @@
     "name": "comment lines leave other sinks alone",
     "profile": "core",
     "env": {
-      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\ndblog: info"
+      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\nfile: info"
     },
     "sink": "stdout",
     "diagnostics": [],
@@ -506,9 +506,9 @@
     "name": "errors refuse the configuration",
     "profile": "core",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_STDERR": "info, !app=debug",
-      "LOG_DBLOG": "warnig"
+      "LOG_FILE": "warnig"
     },
     "diagnostics": [
       "E_INVALID_ITEM",
@@ -520,12 +520,12 @@
     "profile": "core",
     "on_error": "block",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_STDERR": "info, !app=debug",
-      "LOG_DBLOG": "info"
+      "LOG_FILE": "info"
     },
     "sinks": [
-      "dblog"
+      "file"
     ],
     "diagnostics": [
       "E_INVALID_ITEM"
@@ -536,13 +536,13 @@
     "profile": "core",
     "on_error": "drop",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_STDERR": "info, !app=debug",
-      "LOG_DBLOG": "info"
+      "LOG_FILE": "info"
     },
     "sinks": [
       "stderr",
-      "dblog"
+      "file"
     ],
     "sink": "stderr",
     "diagnostics": [
@@ -597,7 +597,7 @@
     ],
     "cases": [
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "info",
         "fields": {
           "uid": 1
@@ -646,13 +646,13 @@
     "name": "channel vetoes",
     "profile": "core",
     "env": {
-      "LOG_STDERR": "debug, app=error, !php|\"legacy/import\", !cron*"
+      "LOG_STDERR": "debug, app=error, !runtime|\"legacy/import\", !cron*"
     },
     "sink": "stderr",
     "diagnostics": [],
     "cases": [
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "emergency",
         "expect": false
       },
@@ -703,7 +703,7 @@
     "profile": "core",
     "on_error": "drop",
     "env": {
-      "LOG_GROUP_NOISE": "info, cron, !php",
+      "LOG_GROUP_NOISE": "info, cron, !runtime",
       "LOG_STDERR": "info, @noise"
     },
     "sink": "stderr",
@@ -712,7 +712,7 @@
     ],
     "cases": [
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "info",
         "expect": true
       }
@@ -760,7 +760,7 @@
     "profile": "core",
     "on_error": "drop",
     "env": {
-      "LOG_STDERR": "info, !php|"
+      "LOG_STDERR": "info, !runtime|"
     },
     "sink": "stderr",
     "diagnostics": [
@@ -768,7 +768,7 @@
     ],
     "cases": [
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "info",
         "expect": true
       }
@@ -866,11 +866,11 @@
     "context": "cli",
     "env": {
       "LOG_SINKS": "stderr",
-      "LOG_SINKS_CLI": "stderr,dblog"
+      "LOG_SINKS_CLI": "stderr,file"
     },
     "sinks": [
       "stderr",
-      "dblog"
+      "file"
     ],
     "diagnostics": []
   },
@@ -881,10 +881,10 @@
     "env": {
       "LOG_CONTEXT": "cli",
       "LOG_SINKS_WEB": "stderr",
-      "LOG_SINKS_CLI": "dblog"
+      "LOG_SINKS_CLI": "file"
     },
     "sinks": [
-      "dblog"
+      "file"
     ],
     "diagnostics": []
   },
@@ -893,8 +893,8 @@
     "profile": "core",
     "env": {
       "LOG_LEVEL": "error",
-      "LOG_SINKS": "stderr,dblog",
-      "LOG_DBLOG": "debug"
+      "LOG_SINKS": "stderr,file",
+      "LOG_FILE": "debug"
     },
     "sink": "stderr",
     "diagnostics": [],
@@ -916,10 +916,10 @@
     "profile": "core",
     "env": {
       "LOG_LEVEL": "error",
-      "LOG_SINKS": "stderr,dblog",
-      "LOG_DBLOG": "debug"
+      "LOG_SINKS": "stderr,file",
+      "LOG_FILE": "debug"
     },
-    "sink": "dblog",
+    "sink": "file",
     "diagnostics": [],
     "cases": [
       {
@@ -976,14 +976,14 @@
     "name": "LOG_<SINK> replaces its LOG section, vetoes included",
     "profile": "core",
     "env": {
-      "LOG": "stderr: debug, !php",
+      "LOG": "stderr: debug, !runtime",
       "LOG_STDERR": "info"
     },
     "sink": "stderr",
     "diagnostics": [],
     "cases": [
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "info",
         "expect": true
       },
@@ -1019,10 +1019,10 @@
     "name": "a section for several sinks",
     "profile": "core",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
-      "LOG": "stderr|dblog: error"
+      "LOG_SINKS": "stderr,file",
+      "LOG": "stderr|file: error"
     },
-    "sink": "dblog",
+    "sink": "file",
     "diagnostics": [],
     "cases": [
       {
@@ -1042,8 +1042,8 @@
     "profile": "core",
     "env": {
       "LOG_LEVEL": "error",
-      "LOG_SINKS": "stderr,dblog",
-      "LOG": "stderr:; dblog: debug"
+      "LOG_SINKS": "stderr,file",
+      "LOG": "stderr:; file: debug"
     },
     "sink": "stderr",
     "diagnostics": [],
@@ -1065,7 +1065,7 @@
     "profile": "core",
     "env": {
       "LOG_SINKS": "stderr",
-      "LOG": "stderr: info; dblog: debug"
+      "LOG": "stderr: info; file: debug"
     },
     "sinks": [
       "stderr"
@@ -1076,10 +1076,10 @@
     "name": "without LOG_SINKS the sections name the sinks",
     "profile": "core",
     "env": {
-      "LOG": "dblog: info"
+      "LOG": "file: info"
     },
     "sinks": [
-      "dblog"
+      "file"
     ],
     "diagnostics": []
   },

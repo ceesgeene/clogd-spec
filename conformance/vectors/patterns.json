@@ -37,7 +37,7 @@
     "name": "directive patterns select, they do not drop",
     "profile": "patterns",
     "env": {
-      "LOG_STDERR": "info, user=debug, user~\"^Login\"=warning, php~\"^Deprecated\"=off"
+      "LOG_STDERR": "info, user=debug, user~\"^Login\"=warning, runtime~\"^Deprecated\"=off"
     },
     "sink": "stderr",
     "cases": [
@@ -60,13 +60,13 @@
         "expect": true
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "template": "Deprecated: x",
         "expect": false
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "template": "Fatal error",
         "expect": true
@@ -179,7 +179,7 @@
         "expect": false
       },
       {
-        "channel": "php",
+        "channel": "runtime",
         "level": "error",
         "template": "User 5",
         "expect": false
@@ -247,10 +247,10 @@
     "profile": "patterns",
     "on_error": "block",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_STDERR": "info, ~\"(?=x)\"",
-      "LOG_DBLOG": "info",
-      "LOG_DBLOG_EXCLUDE": "(?=y)"
+      "LOG_FILE": "info",
+      "LOG_FILE_EXCLUDE": "(?=y)"
     },
     "sinks": [],
     "diagnostics": [
@@ -263,7 +263,7 @@
     "profile": "patterns",
     "on_error": "block",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
+      "LOG_SINKS": "stderr,file",
       "LOG_EXCLUDE": "(?=x)"
     },
     "sinks": [],
@@ -451,10 +451,10 @@
     "name": "a regex suffix ends at the semicolon",
     "profile": "patterns",
     "env": {
-      "LOG_SINKS": "stderr,dblog",
-      "LOG": "stderr: info, hyper=warn/^GET /api; dblog: error"
+      "LOG_SINKS": "stderr,file",
+      "LOG": "stderr: info, hyper=warn/^GET /api; file: error"
     },
-    "sink": "dblog",
+    "sink": "file",
     "diagnostics": [],
     "cases": [
       {

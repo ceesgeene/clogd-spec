@@ -9,19 +9,19 @@ sets levels per channel, with optional field, message and span filters.
 ```bash
 LOG_SINKS=stderr,sentry
 LOG_STDERR='info, app=debug, !~"^Health check"'
-LOG_SENTRY='error, !php{type=deprecation}'
+LOG_SENTRY='error, !runtime{type=deprecation}'
 ```
 
 - `LOG_SINKS` turns on two sinks.
 - stderr gets `info` and up, `debug` and up for the `app` channel, and never a
   record whose message template starts with "Health check".
-- Sentry gets `error` and up, except deprecations from the `php` channel.
+- Sentry gets `error` and up, except deprecations from the `runtime` channel.
 
 The same configuration fits in one variable, one section per sink:
 
 ```bash
 LOG='stderr: info, app=debug, !~"^Health check";
-     sentry: error, !php{type=deprecation}'
+     sentry: error, !runtime{type=deprecation}'
 ```
 
 Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,

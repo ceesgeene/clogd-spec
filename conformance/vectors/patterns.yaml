@@ -25,7 +25,7 @@
 - name: directive patterns select, they do not drop
   profile: patterns
   env:
-    LOG_STDERR: info, user=debug, user~"^Login"=warning, php~"^Deprecated"=off
+    LOG_STDERR: info, user=debug, user~"^Login"=warning, runtime~"^Deprecated"=off
   sink: stderr
   cases:
   - channel: user
@@ -40,11 +40,11 @@
     level: debug
     template: Profile saved
     expect: true
-  - channel: php
+  - channel: runtime
     level: error
     template: 'Deprecated: x'
     expect: false
-  - channel: php
+  - channel: runtime
     level: error
     template: Fatal error
     expect: true
@@ -115,7 +115,7 @@
     fields:
       uid: 1
     expect: false
-  - channel: php
+  - channel: runtime
     level: error
     template: User 5
     expect: false
@@ -159,17 +159,17 @@
   profile: patterns
   on_error: block
   env:
-    LOG_SINKS: stderr,dblog
+    LOG_SINKS: stderr,file
     LOG_STDERR: info, ~"(?=x)"
-    LOG_DBLOG: info
-    LOG_DBLOG_EXCLUDE: (?=y)
+    LOG_FILE: info
+    LOG_FILE_EXCLUDE: (?=y)
   sinks: []
   diagnostics: [E_INVALID_REGEX, E_INVALID_REGEX]
 - name: under block, an invalid global exclude stops every sink
   profile: patterns
   on_error: block
   env:
-    LOG_SINKS: stderr,dblog
+    LOG_SINKS: stderr,file
     LOG_EXCLUDE: (?=x)
   sinks: []
   diagnostics: [E_INVALID_REGEX]
@@ -275,9 +275,9 @@
 - name: a regex suffix ends at the semicolon
   profile: patterns
   env:
-    LOG_SINKS: stderr,dblog
-    LOG: 'stderr: info, hyper=warn/^GET /api; dblog: error'
-  sink: dblog
+    LOG_SINKS: stderr,file
+    LOG: 'stderr: info, hyper=warn/^GET /api; file: error'
+  sink: file
   diagnostics: []
   cases:
   - {channel: x, level: error, template: Saved, expect: true}

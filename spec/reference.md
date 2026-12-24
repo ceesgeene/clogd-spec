@@ -49,14 +49,14 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
 - name: group levels with post-filter
   profile: core
   env:
-    LOG_SINKS: "dblog"
+    LOG_SINKS: "file"
     LOG_GROUP_AUDIT: "info, user, content=notice"
-    LOG_DBLOG: "off, @audit, content=off"
-  sink: dblog
+    LOG_FILE: "off, @audit, content=off"
+  sink: file
   cases:
     - { channel: user,    level: info,      expect: true }
     - { channel: content, level: emergency, expect: false }
-    - { channel: php,     level: error,     expect: false }
+    - { channel: runtime, level: error,     expect: false }
 ```
 
 Every vector sets `profile` (`core`, `fields`, `patterns` or `spans`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, or give `message`, `template`, `fields` and `spans` (innermost first, each a `name` with optional `fields`) for records.
@@ -90,8 +90,8 @@ env:
       @noise: off, page not found|access denied, cron|ultimate_cron*;
       *: @noise;
       stderr|sentry: notice, {uid=1}=debug, {roles=administrator}=debug;
-      sentry: error, php!~"^Deprecated"=warning;
-      dblog: off, @audit, php=error;
+      sentry: error, runtime!~"^Deprecated"=warning;
+      file: off, @audit, runtime=error;
   - name: LOG_STDERR_BUFFER
     value: error
 ```
@@ -100,8 +100,8 @@ Each sink’s directives, joined for reading:
 
 ```
 stderr  @noise, notice, {uid=1}=debug, {roles=administrator}=debug
-sentry  @noise, notice, {uid=1}=debug, {roles=administrator}=debug, error, php!~"^Deprecated"=warning
-dblog   @noise, off, @audit, php=error
+sentry  @noise, notice, {uid=1}=debug, {roles=administrator}=debug, error, runtime!~"^Deprecated"=warning
+file    @noise, off, @audit, runtime=error
 ```
 
 ### Per-sink override in a production overlay
@@ -110,7 +110,7 @@ Core only. `LOG_SENTRY` replaces the whole `sentry` result from `LOG`; groups de
 
 ```yaml
   - name: LOG_SENTRY
-    value: "error, @noise, php=warning"
+    value: "error, @noise, runtime=warning"
 ```
 
 ### Separate variables, no compact form
@@ -118,26 +118,26 @@ Core only. `LOG_SENTRY` replaces the whole `sentry` result from `LOG`; groups de
 Needs Patterns (`LOG_EXCLUDE`).
 
 ```bash
-LOG_SINKS=stderr,sentry,dblog
+LOG_SINKS=stderr,sentry,file
 LOG_SINKS_CLI=stderr,sentry
 LOG_GROUP_AUDIT='info,user,content,system'
 LOG_GROUP_NOISE='off,page not found,access denied,cron'
-LOG_STDERR='notice,@noise,php{request_uri=~"^/admin/(node|user)/\d+/edit$"}=debug'
-LOG_SENTRY='error,php|mymodule_*=warning,@noise'
-LOG_DBLOG='off,@audit,user{ip!~"^10\."}=notice'
-LOG_EXCLUDE='^User deprecated'
+LOG_STDERR='notice,@noise,runtime{request_uri=~"^/admin/(orders|users)/\d+/edit$"}=debug'
+LOG_SENTRY='error,runtime|plugin_*=warning,@noise'
+LOG_FILE='off,@audit,user{ip!~"^10\."}=notice'
+LOG_EXCLUDE='^Deprecated'
 ```
 
 ### Vetoes and switching a sink off
 
-Needs Patterns. Deprecations are vetoed everywhere, `php` session warnings stay out of stderr, and Sentry only gets timeouts and deadlocks. An overlay switches dblog off with one extra variable.
+Needs Patterns. Deprecations are vetoed everywhere, `runtime` session warnings stay out of stderr, and Sentry only gets timeouts and deadlocks. An overlay switches the file sink off with one extra variable.
 
 ```bash
-LOG='*:!~"^User deprecated";
-     stderr:notice, php~"session_start"=off;
+LOG='*:!~"^Deprecated";
+     stderr:notice, runtime~"session"=off;
      sentry:error, ~"(?i)timeout|deadlock";
-     dblog:off, @audit'
-LOG_DBLOG=off   # overlay
+     file:off, @audit'
+LOG_FILE=off   # overlay
 ```
 
 ## Known ambiguities and open decisions

@@ -29,7 +29,7 @@ Where a logging library keeps no format string, the template is the message (see
 
 ```bash
 LOG_GROUP_NOISE='!~"^Health check", !~"^Solr ping"'
-LOG='stderr: info, @noise, !~"^User deprecated", user~"^Login"=warning, php~"^Deprecated"=off;
+LOG='stderr: info, @noise, !~"^Deprecated", user~"^Login"=warning, runtime~"^Notice"=off;
      sentry: error, ~"(?i)payment|checkout", ~"^Order \d+ failed"'
 
 # A RUST_LOG value pasted as is: the same as info, hyper=warn, ~"^GET /api"
