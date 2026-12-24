@@ -55,6 +55,7 @@ implementations; a missing profile reports `E_UNSUPPORTED`.
 ```
 clogd-spec/
 ├── spec/
+│   ├── *.md              the specification text, starting with README.md
 │   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
 ├── conformance/
 │   ├── core.yaml         the conformance vectors, one file per profile
@@ -69,8 +70,9 @@ clogd-spec/
 └── LICENSE
 ```
 
-The full specification text is not in this repository yet. Where the grammar
-and other text differ, `spec/grammar.ebnf` wins.
+The specification is in [`spec/`](spec/README.md), from the
+[introduction](spec/introduction.md) to the [reference](spec/reference.md).
+Where the grammar and the text differ, `spec/grammar.ebnf` wins.
 
 ## Conformance vectors
 
