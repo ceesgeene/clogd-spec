@@ -164,7 +164,7 @@ Each source replaces the previous one; nothing merges across sources. Within one
 
 1. `LOG_GROUP_<NAME>`
 2. Every `LOG` section whose keys contain `@name`, one directive each, in order
-3. Settings or module defaults
+3. Implementation defaults
 
 **Active sinks** are determined once, at configuration time:
 
