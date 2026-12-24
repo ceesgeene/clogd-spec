@@ -86,10 +86,10 @@ Needs Fields and Patterns. A YAML literal block (`|`) keeps the line breaks for 
 env:
   - name: LOG
     value: |
-      @audit: info, user|content|system, webform_*|commerce_order=notice;
-      @noise: off, page not found|access denied, cron|ultimate_cron*;
+      @audit: info, user|content|system, forms_*|orders=notice;
+      @noise: off, not found|access denied, cron|scheduler*;
       *: @noise;
-      stderr|sentry: notice, {uid=1}=debug, {roles=administrator}=debug;
+      stderr|sentry: notice, {uid=1}=debug, {roles=admin}=debug;
       sentry: error, runtime!~"^Deprecated"=warning;
       file: off, @audit, runtime=error;
   - name: LOG_STDERR_BUFFER
@@ -99,8 +99,8 @@ env:
 Each sink’s directives, joined for reading:
 
 ```
-stderr  @noise, notice, {uid=1}=debug, {roles=administrator}=debug
-sentry  @noise, notice, {uid=1}=debug, {roles=administrator}=debug, error, runtime!~"^Deprecated"=warning
+stderr  @noise, notice, {uid=1}=debug, {roles=admin}=debug
+sentry  @noise, notice, {uid=1}=debug, {roles=admin}=debug, error, runtime!~"^Deprecated"=warning
 file    @noise, off, @audit, runtime=error
 ```
 
@@ -121,7 +121,7 @@ Needs Patterns (`LOG_EXCLUDE`).
 LOG_SINKS=stderr,sentry,file
 LOG_SINKS_CLI=stderr,sentry
 LOG_GROUP_AUDIT='info,user,content,system'
-LOG_GROUP_NOISE='off,page not found,access denied,cron'
+LOG_GROUP_NOISE='off,not found,access denied,cron'
 LOG_STDERR='notice,@noise,runtime{request_uri=~"^/admin/(orders|users)/\d+/edit$"}=debug'
 LOG_SENTRY='error,runtime|plugin_*=warning,@noise'
 LOG_FILE='off,@audit,user{ip!~"^10\."}=notice'

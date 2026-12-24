@@ -7,7 +7,7 @@
 
   1. Whitespace, including line breaks, around every token and separator
      is ignored. Whitespace inside a name, channel, segment or bare value
-     is kept ("page not found"); a line break there is not allowed
+     is kept ("not found"); a line break there is not allowed
      (rule 17).
   2. Separators only count at the top level of their context: inside
      "[ ]", "{ }" and '" "' the outer separators are ordinary characters.

@@ -114,7 +114,7 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 ```
 # Groups
 @audit: info, user, content, system;
-@noise: off, page not found, access denied, cron;
+@noise: off, not found, access denied, cron;
 
 *: @noise,
    !~"^Deprecated";
@@ -122,7 +122,7 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 stderr:
     notice,
     {uid=1}=debug,
-    {roles=administrator}=debug,
+    {roles=admin}=debug,
     # a ":" inside quotes or brackets is not a separator
     runtime{request_uri=~"^/admin:edit"}=debug,
     ;
