@@ -1,4 +1,4 @@
-//! The CLOGD conformance vectors, built from `vectors/*.yaml` by `build.py`, for implementations'
+//! The CLOGD conformance vectors, built from `vectors/*.yaml` by `build-vectors.py`, for implementations'
 //! tests. Each entry is a file name and its JSON: an array of vectors, as `vectors.schema.json`
 //! describes them. Add this crate as a dev-dependency and run every vector.
 
@@ -15,7 +15,7 @@ pub const SCHEMA: &str = include_str!("../vectors.schema.json");
 
 #[cfg(test)]
 mod tests {
-    /// Every built file is listed: build.py writes one JSON file per YAML file.
+    /// Every built file is listed: build-vectors.py writes one JSON file per YAML file.
     #[test]
     fn every_built_file_is_listed() {
         let mut built: Vec<String> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/vectors"))

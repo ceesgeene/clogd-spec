@@ -60,7 +60,7 @@ clogd-spec/
 │   ├── core.json         built from the YAML; what runners read
 │   └── …                 fields, patterns, spans
 ├── vectors.schema.json   JSON Schema of a vector file
-├── build.py              YAML → JSON, with a lint and the schema check
+├── build-vectors.py      YAML → JSON, with a lint and the schema check
 ├── composer.json         the clogd/spec package
 ├── package.json          the @clogd/spec package
 ├── Cargo.toml, src/      the clogd-spec crate
@@ -145,8 +145,8 @@ as JSON, which every language parses the same way.
 
 1. Edit `vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
    YAML would read them as booleans, and the lint refuses that.
-2. Run `python3 build.py` to write the JSON. It needs PyYAML and jsonschema.
-3. Commit the YAML and the JSON together. `python3 build.py --check` fails when
+2. Run `python3 build-vectors.py` to write the JSON. It needs PyYAML and jsonschema.
+3. Commit the YAML and the JSON together. `python3 build-vectors.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 
 A release sets the same version in `Cargo.toml` and `package.json`, then tags

@@ -1,6 +1,6 @@
 # Dist archives (Packagist, GitHub downloads) hold only the built vectors, the schema and the
 # grammar: no YAML sources, build script or Rust crate files.
-/build.py           export-ignore
+/build-vectors.py   export-ignore
 /vectors/*.yaml     export-ignore
 /Cargo.toml         export-ignore
 /src                export-ignore

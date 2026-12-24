@@ -10,6 +10,6 @@
         "source": "https://github.com/clogd/clogd-spec"
     },
     "archive": {
-        "exclude": ["/build.py", "/vectors/*.yaml", "/Cargo.toml", "/src", "/.gitignore", "/.gitattributes"]
+        "exclude": ["/build-vectors.py", "/vectors/*.yaml", "/Cargo.toml", "/src", "/.gitignore", "/.gitattributes"]
     }
 }

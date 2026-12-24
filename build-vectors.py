@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes vectors/*.json from vectors/*.yaml after a lint and a schema check.
 
-    python3 build.py           write the JSON files
-    python3 build.py --check   fail when a JSON file is missing or differs (CI)
+    python3 build-vectors.py           write the JSON files
+    python3 build-vectors.py --check   fail when a JSON file is missing or differs (CI)
 
 Needs PyYAML and jsonschema.
 """
@@ -52,7 +52,7 @@ def main():
         failed |= bool(errors)
         if check:
             if not target.exists() or target.read_text(encoding="utf-8") != text:
-                print(f"{target.name} is out of date: run build.py", file=sys.stderr)
+                print(f"{target.name} is out of date: run build-vectors.py", file=sys.stderr)
                 failed = True
         elif not errors:
             target.write_text(text, encoding="utf-8")
