@@ -61,9 +61,12 @@ clogd-spec/
 │   └── …                 fields, patterns, spans
 ├── vectors.schema.json   JSON Schema of a vector file
 ├── build-vectors.py      YAML → JSON, with a lint and the schema check
-├── composer.json         the clogd/spec package
-├── package.json          the @clogd/spec package
-├── Cargo.toml, src/      the clogd-spec crate
+├── php/                  the clogd/spec package (composer.json at the root)
+├── js/                   the @clogd/spec package (package.json at the root)
+├── rust/                 the clogd-spec crate (Cargo.toml at the root)
+├── python/               the clogd-spec package (pyproject.toml at the root)
+├── java/                 the io.github.clogd:clogd-spec artifact (pom.xml inside)
+├── go.mod, spec.go       the github.com/clogd/clogd-spec module
 └── LICENSE
 ```
 
@@ -95,37 +98,21 @@ gives the same result. `vectors.schema.json` describes every key.
 ```
 
 The vectors are published as packages that hold only the built JSON, the schema
-and the grammar. Pin one as a dev-dependency:
+and the grammar. Every package has the same API: the list of vector files,
+the vector files as JSON text in name order, the schema and the grammar. Pin
+one as a dev-dependency and run every vector:
 
-**PHP**
-
-```bash
-composer require --dev clogd/spec
-```
-
-```php
-$vectors = json_decode(file_get_contents('vendor/clogd/spec/vectors/core.json'), true);
-```
-
-**JavaScript**
-
-```bash
-npm install --save-dev @clogd/spec
-```
-
-```js
-import core from '@clogd/spec/vectors/core.json' with { type: 'json' };
-```
-
-**Rust**
-
-```toml
-[dev-dependencies]
-clogd-spec = "0.1"
-```
+| Language   | Install | Use |
+| ---------- | ------- | --- |
+| PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
+| JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
+| Rust       | `clogd-spec = "0.1"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
+| Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
+| Go         | `go get github.com/clogd/clogd-spec` | `clogdspec.Vectors()` |
+| Java       | `io.github.clogd:clogd-spec`, test scope | `ClogdSpec.vectors()` |
 
 ```rust
-for (file, json) in clogd_spec::VECTORS {
+for (file, json) in clogd_spec::vectors() {
     // run every vector in `json`
 }
 ```
@@ -149,8 +136,9 @@ as JSON, which every language parses the same way.
 3. Commit the YAML and the JSON together. `python3 build-vectors.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 
-A release sets the same version in `Cargo.toml` and `package.json`, then tags
-it (`v0.1.0`); Composer takes the version from the tag.
+A release sets the same version in `Cargo.toml`, `package.json`,
+`pyproject.toml` and `java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
+take the version from the tag.
 
 ## License
 
