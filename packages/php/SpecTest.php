@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SpecTest extends TestCase
 {
-    /** Every built file is listed: build-vectors.py writes one JSON file per YAML file. */
+    /** Every built file is listed: conformance/build.py writes one JSON file per YAML file. */
     public function testEveryBuiltFileIsListed(): void
     {
         $built = array_map('basename', glob(__DIR__ . '/../../conformance/vectors/*.json') ?: []);

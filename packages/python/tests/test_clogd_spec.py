@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 class ClogdSpecTest(unittest.TestCase):
     def test_every_built_file_is_listed(self):
-        """build-vectors.py writes one JSON file per YAML file."""
+        """conformance/build.py writes one JSON file per YAML file."""
         built = sorted(p.name for p in (ROOT / "conformance" / "vectors").glob("*.json"))
         self.assertEqual(built, list(clogd_spec.VECTOR_FILES))
 

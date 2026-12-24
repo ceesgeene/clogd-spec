@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Every built file is listed: build-vectors.py writes one JSON file per YAML file.
+// Every built file is listed: conformance/build.py writes one JSON file per YAML file.
 func TestEveryBuiltFileIsListed(t *testing.T) {
 	paths, err := filepath.Glob("conformance/vectors/*.json")
 	if err != nil {

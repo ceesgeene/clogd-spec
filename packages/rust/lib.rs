@@ -1,4 +1,4 @@
-//! The CLOGD conformance vectors, built from `conformance/vectors/*.yaml` by `build-vectors.py`, for implementations'
+//! The CLOGD conformance vectors, built from `conformance/vectors/*.yaml` by `conformance/build.py`, for implementations'
 //! tests. Each vector file is a JSON array of vectors, as `conformance/schema.json` describes them.
 
 /// The vector files, in name order.
@@ -30,7 +30,7 @@ pub fn grammar() -> &'static str {
 mod tests {
     use super::*;
 
-    /// Every built file is listed: build-vectors.py writes one JSON file per YAML file.
+    /// Every built file is listed: conformance/build.py writes one JSON file per YAML file.
     #[test]
     fn every_built_file_is_listed() {
         let mut built: Vec<String> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/conformance/vectors"))

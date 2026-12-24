@@ -5,11 +5,11 @@
 # ///
 """Writes conformance/vectors/*.json from conformance/vectors/*.yaml after a lint and a schema check.
 
-    uv run build-vectors.py            write the JSON files
-    uv run build-vectors.py --check    fail when a JSON file is missing or differs (CI)
+    uv run conformance/build.py            write the JSON files
+    uv run conformance/build.py --check    fail when a JSON file is missing or differs (CI)
 
-Without uv: pip install --requirements-from-script build-vectors.py (pip 26 and later) or
-pip install pyyaml jsonschema, then python3 build-vectors.py [--check].
+Without uv: pip install --requirements-from-script conformance/build.py (pip 26 and later) or
+pip install pyyaml jsonschema, then python3 conformance/build.py [--check].
 """
 import json
 import sys
@@ -18,7 +18,7 @@ from pathlib import Path
 import jsonschema
 import yaml
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parents[1]
 SCHEMA = json.loads((ROOT / "conformance" / "schema.json").read_text())
 
 
@@ -57,7 +57,7 @@ def main():
         failed |= bool(errors)
         if check:
             if not target.exists() or target.read_text(encoding="utf-8") != text:
-                print(f"{target.name} is out of date: run build-vectors.py", file=sys.stderr)
+                print(f"{target.name} is out of date: run conformance/build.py", file=sys.stderr)
                 failed = True
         elif not errors:
             target.write_text(text, encoding="utf-8")

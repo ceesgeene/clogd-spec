@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ClogdSpecTest {
-    /** Every built file is listed: build-vectors.py writes one JSON file per YAML file. */
+    /** Every built file is listed: conformance/build.py writes one JSON file per YAML file. */
     @Test
     void everyBuiltFileIsListed() throws IOException {
         try (Stream<Path> files = Files.list(Path.of("..", "..", "conformance", "vectors"))) {

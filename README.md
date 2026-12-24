@@ -62,12 +62,13 @@ clogd-spec/
 │   │   ├── core.yaml     the conformance vectors, one file per profile
 │   │   ├── core.json     built from the YAML; what runners read
 │   │   └── …             fields, patterns, spans
+│   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
 ├── packages/             php/, js/, rust/, python/, java/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
 ├── go.mod, spec.go       the Go module, which embeds from the root
-├── build-vectors.py      YAML → JSON, with a lint and the schema check
+@+2|├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
 
@@ -135,16 +136,18 @@ as JSON, which every language parses the same way.
 
 1. Edit `conformance/vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
    YAML would read them as booleans, and the lint refuses that.
-2. Run `uv run build-vectors.py` to write the JSON. uv installs PyYAML and
+2. Run `uv run conformance/build.py` to write the JSON. uv installs PyYAML and
    jsonschema from the script's own header. Without uv, install them with
-   `pip install --requirements-from-script build-vectors.py` (pip 26 and later)
-   or `pip install pyyaml jsonschema`, then run `python3 build-vectors.py`.
-3. Commit the YAML and the JSON together. `build-vectors.py --check` fails when
+   `pip install --requirements-from-script conformance/build.py` (pip 26 and later)
+   or `pip install pyyaml jsonschema`, then run `python3 conformance/build.py`.
+3. Commit the YAML and the JSON together. `conformance/build.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 
 A release sets the same version in `Cargo.toml`, `package.json`,
 `pyproject.toml` and `packages/java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
 take the version from the tag.
+The tag runs the release workflow: once CI passes, it publishes to npm, crates.io
+and PyPI. Packagist, the Go module proxy and JitPack pick up the tag themselves.
 
 ## License
 

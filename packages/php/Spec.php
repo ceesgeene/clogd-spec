@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clogd;
 
 /**
- * The CLOGD conformance vectors, built from conformance/vectors/*.yaml by build-vectors.py, for implementations'
+ * The CLOGD conformance vectors, built from conformance/vectors/*.yaml by conformance/build.py, for implementations'
  * tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
  */
 final class Spec
