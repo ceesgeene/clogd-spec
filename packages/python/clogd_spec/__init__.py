@@ -1,4 +1,4 @@
-"""The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+"""The CLOGD conformance vectors, built from conformance/vectors/*.yaml by build-vectors.py, for implementations'
 tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
 """
 
@@ -16,7 +16,7 @@ def _read(path: str) -> str:
 
 def vectors() -> "dict[str, str]":
     """The vector files, in name order: file name to JSON text."""
-    return {name: _read(f"conformance/{name}") for name in VECTOR_FILES}
+    return {name: _read(f"conformance/vectors/{name}") for name in VECTOR_FILES}
 
 
 def schema() -> str:

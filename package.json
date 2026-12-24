@@ -9,10 +9,11 @@
   "bugs": "https://github.com/clogd/clogd-spec/issues",
   "type": "module",
   "engines": { "node": ">=18" },
-  "files": ["packages/js/index.js", "packages/js/index.d.ts", "conformance/*.json", "spec/grammar.ebnf"],
+  "files": ["packages/js/index.js", "packages/js/index.d.ts", "conformance/vectors/*.json", "conformance/schema.json", "spec/grammar.ebnf"],
   "exports": {
     ".": { "types": "./packages/js/index.d.ts", "default": "./packages/js/index.js" },
-    "./conformance/*.json": "./conformance/*.json",
+    "./conformance/vectors/*.json": "./conformance/vectors/*.json",
+    "./conformance/schema.json": "./conformance/schema.json",
     "./spec/grammar.ebnf": "./spec/grammar.ebnf",
     "./package.json": "./package.json"
   },

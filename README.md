@@ -58,9 +58,10 @@ clogd-spec/
 │   ├── *.md              the specification text, starting with README.md
 │   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
 ├── conformance/
-│   ├── core.yaml         the conformance vectors, one file per profile
-│   ├── core.json         built from the YAML; what runners read
-│   ├── …                 fields, patterns, spans
+│   ├── vectors/
+│   │   ├── core.yaml     the conformance vectors, one file per profile
+│   │   ├── core.json     built from the YAML; what runners read
+│   │   └── …             fields, patterns, spans
 │   └── schema.json       JSON Schema of a vector file
 ├── packages/             php/, js/, rust/, python/, java/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
@@ -82,7 +83,7 @@ implementation conforms to a profile when it passes every vector labelled with
 that profile and with the profiles it requires. A runner also loads each export
 form of a configuration (effective, expanded and compact) and checks that it
 gives the same result. `conformance/schema.json` describes every key; every
-other JSON file in `conformance/` is a vector file.
+file in `conformance/vectors/` is a vector file.
 
 ```yaml
 - name: level range splits stdout and stderr
@@ -132,7 +133,7 @@ for (file, json) in clogd_spec::vectors() {
 Vectors are written in YAML, because people read and edit them, and published
 as JSON, which every language parses the same way.
 
-1. Edit `conformance/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
+1. Edit `conformance/vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
    YAML would read them as booleans, and the lint refuses that.
 2. Run `uv run build-vectors.py` to write the JSON. uv installs PyYAML and
    jsonschema from the script's own header. Without uv, install them with

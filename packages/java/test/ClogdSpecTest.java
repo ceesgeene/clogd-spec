@@ -14,9 +14,9 @@ class ClogdSpecTest {
     /** Every built file is listed: build-vectors.py writes one JSON file per YAML file. */
     @Test
     void everyBuiltFileIsListed() throws IOException {
-        try (Stream<Path> files = Files.list(Path.of("..", "..", "conformance"))) {
+        try (Stream<Path> files = Files.list(Path.of("..", "..", "conformance", "vectors"))) {
             var built = files.map(p -> p.getFileName().toString())
-                    .filter(n -> n.endsWith(".json") && !n.equals("schema.json")).sorted().collect(Collectors.toList());
+                    .filter(n -> n.endsWith(".json")).sorted().collect(Collectors.toList());
             assertEquals(built, ClogdSpec.VECTOR_FILES);
         }
     }

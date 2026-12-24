@@ -53,7 +53,10 @@
             <resource>
                 <directory>${project.basedir}/../../conformance</directory>
                 <targetPath>clogd/spec/conformance</targetPath>
-                <includes><include>*.json</include></includes>
+                <includes>
+                    <include>vectors/*.json</include>
+                    <include>schema.json</include>
+                </includes>
             </resource>
             <resource>
                 <directory>${project.basedir}/../../spec</directory>

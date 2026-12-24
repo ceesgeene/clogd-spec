@@ -1,4 +1,4 @@
-// The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+// The CLOGD conformance vectors, built from conformance/vectors/*.yaml by build-vectors.py, for implementations'
 // tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
 import { readFileSync } from 'node:fs';
 
@@ -9,7 +9,7 @@ export const VECTOR_FILES = Object.freeze(['core.json', 'fields.json', 'patterns
 
 /** The vector files, in name order: file name => JSON text. */
 export function vectors() {
-  return new Map(VECTOR_FILES.map((name) => [name, read(`conformance/${name}`)]));
+  return new Map(VECTOR_FILES.map((name) => [name, read(`conformance/vectors/${name}`)]));
 }
 
 /** The JSON Schema of a vector file. */

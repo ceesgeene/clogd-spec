@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+ * The CLOGD conformance vectors, built from conformance/vectors/*.yaml by build-vectors.py, for implementations'
  * tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
  */
 public final class ClogdSpec {
@@ -24,7 +24,7 @@ public final class ClogdSpec {
     public static Map<String, String> vectors() {
         Map<String, String> files = new LinkedHashMap<>();
         for (String name : VECTOR_FILES) {
-            files.put(name, read("conformance/" + name));
+            files.put(name, read("conformance/vectors/" + name));
         }
         return Collections.unmodifiableMap(files);
     }

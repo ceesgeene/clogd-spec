@@ -43,7 +43,7 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 
 An implementation conforms to a profile when it passes the shared test vectors of that profile and of the profiles it requires, for the spec version it declares. Vectors are written in YAML and published as JSON (see Files, JSON and the schema); each gives a profile, an environment, a sink, records and the expected outcome. A runner skips vectors whose profile the implementation does not declare, and runs the vectors that set `implements` only against implementations that declare exactly those profiles.
 
-The vectors are in [`conformance/`](../conformance/), one YAML file per profile with the built JSON next to it. A vector looks like this:
+The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML file per profile with the built JSON next to it. A vector looks like this:
 
 ```yaml
 - name: group levels with post-filter
@@ -73,7 +73,7 @@ The [README](../README.md#this-repository) shows the repository layout.
 - Every string in the YAML is quoted. YAML 1.1 parsers read a bare `off`, `on`, `yes` or `no` as a boolean, so the lint rejects a boolean anywhere but `expect` and record `fields`.
 - `build-vectors.py` writes the JSON; `build-vectors.py --check` fails in CI when a JSON file is missing or differs from its YAML, when the lint finds a boolean, or when a vector breaks the schema.
 - The schema rejects unknown keys, so a typo such as `expects:` fails instead of being ignored.
-- The schema sits next to the vector files as `conformance/schema.json`; every other JSON file in `conformance/` is a vector file.
+- Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/schema.json`.
 
 The schema is [`conformance/schema.json`](../conformance/schema.json) and the build script [`build-vectors.py`](../build-vectors.py). The packages live in [`packages/`](../packages/), with their manifests at the repository root.
 

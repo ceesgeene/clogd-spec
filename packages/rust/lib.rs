@@ -1,14 +1,14 @@
-//! The CLOGD conformance vectors, built from `conformance/*.yaml` by `build-vectors.py`, for implementations'
+//! The CLOGD conformance vectors, built from `conformance/vectors/*.yaml` by `build-vectors.py`, for implementations'
 //! tests. Each vector file is a JSON array of vectors, as `conformance/schema.json` describes them.
 
 /// The vector files, in name order.
 pub const VECTOR_FILES: &[&str] = &["core.json", "fields.json", "patterns.json", "spans.json"];
 
 const VECTORS: &[(&str, &str)] = &[
-    ("core.json", include_str!("../../conformance/core.json")),
-    ("fields.json", include_str!("../../conformance/fields.json")),
-    ("patterns.json", include_str!("../../conformance/patterns.json")),
-    ("spans.json", include_str!("../../conformance/spans.json")),
+    ("core.json", include_str!("../../conformance/vectors/core.json")),
+    ("fields.json", include_str!("../../conformance/vectors/fields.json")),
+    ("patterns.json", include_str!("../../conformance/vectors/patterns.json")),
+    ("spans.json", include_str!("../../conformance/vectors/spans.json")),
 ];
 
 /// The vector files, in name order: `(file name, JSON text)`.
@@ -33,10 +33,10 @@ mod tests {
     /// Every built file is listed: build-vectors.py writes one JSON file per YAML file.
     #[test]
     fn every_built_file_is_listed() {
-        let mut built: Vec<String> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/conformance"))
+        let mut built: Vec<String> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/conformance/vectors"))
             .unwrap()
             .filter_map(|e| e.ok()?.file_name().into_string().ok())
-            .filter(|n| n.ends_with(".json") && n != "schema.json")
+            .filter(|n| n.ends_with(".json"))
             .collect();
         built.sort();
         assert_eq!(built, VECTOR_FILES);

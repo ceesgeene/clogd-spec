@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["pyyaml>=6", "jsonschema>=4.18"]
 # ///
-"""Writes conformance/*.json from conformance/*.yaml after a lint and a schema check.
+"""Writes conformance/vectors/*.json from conformance/vectors/*.yaml after a lint and a schema check.
 
     uv run build-vectors.py            write the JSON files
     uv run build-vectors.py --check    fail when a JSON file is missing or differs (CI)
@@ -49,7 +49,7 @@ def build(source):
 def main():
     check = "--check" in sys.argv[1:]
     failed = False
-    for source in sorted((ROOT / "conformance").glob("*.yaml")):
+    for source in sorted((ROOT / "conformance" / "vectors").glob("*.yaml")):
         text, errors = build(source)
         target = source.with_suffix(".json")
         for error in errors:

@@ -46,11 +46,11 @@ jobs:
           LICENSE
           README.md
           composer.json
-          conformance/core.json
-          conformance/fields.json
-          conformance/patterns.json
           conformance/schema.json
-          conformance/spans.json
+          conformance/vectors/core.json
+          conformance/vectors/fields.json
+          conformance/vectors/patterns.json
+          conformance/vectors/spans.json
           packages/php/Spec.php
           spec/grammar.ebnf
           EOF

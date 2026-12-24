@@ -1,11 +1,11 @@
-// Package clogdspec holds the CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py,
+// Package clogdspec holds the CLOGD conformance vectors, built from conformance/vectors/*.yaml by build-vectors.py,
 // for implementations' tests. Each vector file is a JSON array of vectors, as
 // conformance/schema.json describes them.
 package clogdspec
 
 import "embed"
 
-//go:embed conformance/*.json spec/grammar.ebnf
+//go:embed conformance/vectors/*.json conformance/schema.json spec/grammar.ebnf
 var files embed.FS
 
 // VectorFiles lists the vector files, in name order.
@@ -21,7 +21,7 @@ type File struct {
 func Vectors() []File {
 	out := make([]File, 0, len(VectorFiles))
 	for _, name := range VectorFiles {
-		out = append(out, File{Name: name, JSON: read("conformance/" + name)})
+		out = append(out, File{Name: name, JSON: read("conformance/vectors/" + name)})
 	}
 	return out
 }

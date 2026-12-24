@@ -11,15 +11,13 @@ import (
 
 // Every built file is listed: build-vectors.py writes one JSON file per YAML file.
 func TestEveryBuiltFileIsListed(t *testing.T) {
-	paths, err := filepath.Glob("conformance/*.json")
+	paths, err := filepath.Glob("conformance/vectors/*.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	built := make([]string, 0, len(paths))
 	for _, p := range paths {
-		if name := filepath.Base(p); name != "schema.json" {
-			built = append(built, name)
-		}
+		built = append(built, filepath.Base(p))
 	}
 	sort.Strings(built)
 	if !reflect.DeepEqual(built, VectorFiles) {

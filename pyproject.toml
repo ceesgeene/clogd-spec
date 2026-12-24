@@ -24,16 +24,16 @@ Homepage = "https://github.com/clogd/clogd-spec"
 Issues = "https://github.com/clogd/clogd-spec/issues"
 
 [tool.hatch.build.targets.sdist]
-include = ["packages/python/clogd_spec", "conformance/*.json", "spec/grammar.ebnf"]
+include = ["packages/python/clogd_spec", "conformance/vectors/*.json", "conformance/schema.json", "spec/grammar.ebnf"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["packages/python/clogd_spec"]
 
 # The data lives at the repository root; the wheel carries it inside the package.
 [tool.hatch.build.targets.wheel.force-include]
-"conformance/core.json" = "clogd_spec/conformance/core.json"
-"conformance/fields.json" = "clogd_spec/conformance/fields.json"
-"conformance/patterns.json" = "clogd_spec/conformance/patterns.json"
-"conformance/spans.json" = "clogd_spec/conformance/spans.json"
+"conformance/vectors/core.json" = "clogd_spec/conformance/vectors/core.json"
+"conformance/vectors/fields.json" = "clogd_spec/conformance/vectors/fields.json"
+"conformance/vectors/patterns.json" = "clogd_spec/conformance/vectors/patterns.json"
+"conformance/vectors/spans.json" = "clogd_spec/conformance/vectors/spans.json"
 "conformance/schema.json" = "clogd_spec/conformance/schema.json"
 "spec/grammar.ebnf" = "clogd_spec/spec/grammar.ebnf"
