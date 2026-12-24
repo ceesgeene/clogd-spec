@@ -57,7 +57,7 @@ Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapte
 
 - The attribute is named `channel` by default. Implementations MUST let the application configure that name in code. It is not a variable: the name is part of how the code logs, and changing it per deployment would turn every channel rule into a rule for the empty channel.
 - One name only, with no fallback list.
-- Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known before a record is built, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
+- Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known when `mayAllow` runs, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
 - Without the attribute, the channel is empty. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does, and it cannot be written as one (`""` is `E_INVALID_ITEM`).
 
 ## Grammar
@@ -198,10 +198,10 @@ These maps hold secrets as given; do not log them. Names follow each language’
 
 ### Two checks
 
-Implementations decide in two steps, so a record that cannot pass is never built:
+Implementations decide in two steps, so a logger can skip a record before doing the work of handling it:
 
-- `mayAllow(channel, level)` runs before the record is built, with only the logger’s channel and the call’s level.
-- `allows(record)` runs on the built record and gives the final answer.
+- `mayAllow(channel, level)` runs as early as the logger allows, with only the channel and the level.
+- `allows(record)` runs on the record and gives the final answer.
 
 `mayAllow` MUST NOT return false for a channel and level that `allows` could pass. A rule that looks at the record’s content, such as a field filter or a pattern, makes `mayAllow` pass and leaves the answer to `allows`. The names are informative: implementations follow their language’s naming.
 
