@@ -13,13 +13,13 @@
         "php": ">=8.1"
     },
     "autoload": {
-        "classmap": ["php/Spec.php"]
+        "classmap": ["packages/php/Spec.php"]
     },
     "archive": {
         "exclude": [
-            "/build-vectors.py", "/vectors/*.yaml", "/.gitignore", "/.gitattributes", "/php/SpecTest.php",
-            "/package.json", "/js", "/Cargo.toml", "/rust", "/pyproject.toml", "/python",
-            "/go.mod", "/spec.go", "/spec_test.go", "/jitpack.yml", "/java"
+            "/build-vectors.py", "/conformance/*.yaml", "/.gitignore", "/.gitattributes",
+            "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python", "/packages/java",
+            "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go", "/jitpack.yml"
         ]
     }
 }

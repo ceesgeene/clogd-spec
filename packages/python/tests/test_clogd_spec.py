@@ -1,4 +1,4 @@
-"""Runs against the installed package: pip install . && python -m unittest discover python/tests"""
+"""Runs against the installed package: pip install . && python -m unittest discover packages/python/tests"""
 
 import json
 import unittest
@@ -6,13 +6,13 @@ from pathlib import Path
 
 import clogd_spec
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class ClogdSpecTest(unittest.TestCase):
     def test_every_built_file_is_listed(self):
         """build-vectors.py writes one JSON file per YAML file."""
-        built = sorted(p.name for p in (ROOT / "vectors").glob("*.json"))
+        built = sorted(p.name for p in (ROOT / "conformance").glob("*.json") if p.name != "schema.json")
         self.assertEqual(built, list(clogd_spec.VECTOR_FILES))
 
     def test_every_file_is_a_json_array(self):

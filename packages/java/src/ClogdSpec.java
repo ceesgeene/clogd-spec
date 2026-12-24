@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The CLOGD conformance vectors, built from vectors/*.yaml by build-vectors.py, for implementations'
- * tests. Each vector file is a JSON array of vectors, as vectors.schema.json describes them.
+ * The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+ * tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
  */
 public final class ClogdSpec {
     /** The vector files, in name order. */
@@ -24,19 +24,19 @@ public final class ClogdSpec {
     public static Map<String, String> vectors() {
         Map<String, String> files = new LinkedHashMap<>();
         for (String name : VECTOR_FILES) {
-            files.put(name, read("vectors/" + name));
+            files.put(name, read("conformance/" + name));
         }
         return Collections.unmodifiableMap(files);
     }
 
     /** The JSON Schema of a vector file. */
     public static String schema() {
-        return read("vectors.schema.json");
+        return read("conformance/schema.json");
     }
 
     /** The grammar, ISO/IEC 14977 EBNF. */
     public static String grammar() {
-        return read("grammar.ebnf");
+        return read("spec/grammar.ebnf");
     }
 
     private static String read(String path) {

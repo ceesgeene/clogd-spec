@@ -2,4 +2,4 @@
 jdk:
   - openjdk17
 install:
-  - mvn -B -f java/pom.xml install -DskipTests
+  - mvn -B -f packages/java/pom.xml install -DskipTests

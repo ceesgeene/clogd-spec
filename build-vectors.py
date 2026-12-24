@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes vectors/*.json from vectors/*.yaml after a lint and a schema check.
+"""Writes conformance/*.json from conformance/*.yaml after a lint and a schema check.
 
     python3 build-vectors.py           write the JSON files
     python3 build-vectors.py --check   fail when a JSON file is missing or differs (CI)
@@ -14,7 +14,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).parent
-SCHEMA = json.loads((ROOT / "vectors.schema.json").read_text())
+SCHEMA = json.loads((ROOT / "conformance" / "schema.json").read_text())
 
 
 def lint(node, path):
@@ -44,7 +44,7 @@ def build(source):
 def main():
     check = "--check" in sys.argv[1:]
     failed = False
-    for source in sorted((ROOT / "vectors").glob("*.yaml")):
+    for source in sorted((ROOT / "conformance").glob("*.yaml")):
         text, errors = build(source)
         target = source.with_suffix(".json")
         for error in errors:

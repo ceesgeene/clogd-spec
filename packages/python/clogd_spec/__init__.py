@@ -1,5 +1,5 @@
-"""The CLOGD conformance vectors, built from vectors/*.yaml by build-vectors.py, for implementations'
-tests. Each vector file is a JSON array of vectors, as vectors.schema.json describes them.
+"""The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
 """
 
 from importlib.resources import files
@@ -16,14 +16,14 @@ def _read(path: str) -> str:
 
 def vectors() -> "dict[str, str]":
     """The vector files, in name order: file name to JSON text."""
-    return {name: _read(f"vectors/{name}") for name in VECTOR_FILES}
+    return {name: _read(f"conformance/{name}") for name in VECTOR_FILES}
 
 
 def schema() -> str:
     """The JSON Schema of a vector file."""
-    return _read("vectors.schema.json")
+    return _read("conformance/schema.json")
 
 
 def grammar() -> str:
     """The grammar, ISO/IEC 14977 EBNF."""
-    return _read("grammar.ebnf")
+    return _read("spec/grammar.ebnf")

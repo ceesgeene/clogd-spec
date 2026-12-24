@@ -6,9 +6,9 @@ rust-version = "1.75"
 description = "The CLOGD (Compact Log Directives) conformance vectors, for implementations' tests."
 license = "MIT"
 repository = "https://github.com/clogd/clogd-spec"
-include = ["rust/lib.rs", "vectors/*.json", "vectors.schema.json", "grammar.ebnf", "LICENSE"]
+include = ["packages/rust/lib.rs", "conformance/*.json", "spec/grammar.ebnf", "LICENSE"]
 
 [lib]
-path = "rust/lib.rs"
+path = "packages/rust/lib.rs"
 
 [dependencies]

@@ -48,23 +48,20 @@
         <!-- Flat layout: src/ and test/ hold the files directly, not in package folders. -->
         <sourceDirectory>src</sourceDirectory>
         <testSourceDirectory>test</testSourceDirectory>
-        <!-- The vectors live at the repository root; the jar carries them under clogd/spec/. -->
+        <!-- The data lives at the repository root; the jar carries it under clogd/spec/. -->
         <resources>
             <resource>
-                <directory>${project.basedir}/../vectors</directory>
-                <targetPath>clogd/spec/vectors</targetPath>
+                <directory>${project.basedir}/../../conformance</directory>
+                <targetPath>clogd/spec/conformance</targetPath>
                 <includes><include>*.json</include></includes>
             </resource>
             <resource>
-                <directory>${project.basedir}/..</directory>
-                <targetPath>clogd/spec</targetPath>
-                <includes>
-                    <include>vectors.schema.json</include>
-                    <include>grammar.ebnf</include>
-                </includes>
+                <directory>${project.basedir}/../../spec</directory>
+                <targetPath>clogd/spec/spec</targetPath>
+                <includes><include>grammar.ebnf</include></includes>
             </resource>
             <resource>
-                <directory>${project.basedir}/..</directory>
+                <directory>${project.basedir}/../..</directory>
                 <targetPath>META-INF</targetPath>
                 <includes><include>LICENSE</include></includes>
             </resource>

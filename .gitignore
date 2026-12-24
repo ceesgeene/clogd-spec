@@ -4,4 +4,4 @@ Cargo.lock
 node_modules/
 dist/
 __pycache__/
-java/target/
+packages/java/target/

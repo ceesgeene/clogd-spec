@@ -54,24 +54,23 @@ implementations; a missing profile reports `E_UNSUPPORTED`.
 
 ```
 clogd-spec/
-├── grammar.ebnf          the grammar, ISO/IEC 14977 EBNF (normative)
-├── vectors/
+├── spec/
+│   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
+├── conformance/
 │   ├── core.yaml         the conformance vectors, one file per profile
 │   ├── core.json         built from the YAML; what runners read
-│   └── …                 fields, patterns, spans
-├── vectors.schema.json   JSON Schema of a vector file
+│   ├── …                 fields, patterns, spans
+│   └── schema.json       JSON Schema of a vector file
+├── packages/             php/, js/, rust/, python/, java/: the language packages
+├── composer.json, package.json, Cargo.toml, pyproject.toml
+│                         their manifests, which the tools need at the root
+├── go.mod, spec.go       the Go module, which embeds from the root
 ├── build-vectors.py      YAML → JSON, with a lint and the schema check
-├── php/                  the clogd/spec package (composer.json at the root)
-├── js/                   the @clogd/spec package (package.json at the root)
-├── rust/                 the clogd-spec crate (Cargo.toml at the root)
-├── python/               the clogd-spec package (pyproject.toml at the root)
-├── java/                 the io.github.clogd:clogd-spec artifact (pom.xml inside)
-├── go.mod, spec.go       the github.com/clogd/clogd-spec module
 └── LICENSE
 ```
 
 The full specification text is not in this repository yet. Where the grammar
-and other text differ, `grammar.ebnf` wins.
+and other text differ, `spec/grammar.ebnf` wins.
 
 ## Conformance vectors
 
@@ -80,7 +79,8 @@ sinks, the effective directives and whether given records pass. An
 implementation conforms to a profile when it passes every vector labelled with
 that profile and with the profiles it requires. A runner also loads each export
 form of a configuration (effective, expanded and compact) and checks that it
-gives the same result. `vectors.schema.json` describes every key.
+gives the same result. `conformance/schema.json` describes every key; every
+other JSON file in `conformance/` is a vector file.
 
 ```yaml
 - name: level range splits stdout and stderr
@@ -130,14 +130,14 @@ for (file, json) in clogd_spec::vectors() {
 Vectors are written in YAML, because people read and edit them, and published
 as JSON, which every language parses the same way.
 
-1. Edit `vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
+1. Edit `conformance/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
    YAML would read them as booleans, and the lint refuses that.
 2. Run `python3 build-vectors.py` to write the JSON. It needs PyYAML and jsonschema.
 3. Commit the YAML and the JSON together. `python3 build-vectors.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 
 A release sets the same version in `Cargo.toml`, `package.json`,
-`pyproject.toml` and `java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
+`pyproject.toml` and `packages/java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
 take the version from the tag.
 
 ## License

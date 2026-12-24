@@ -9,14 +9,13 @@
   "bugs": "https://github.com/clogd/clogd-spec/issues",
   "type": "module",
   "engines": { "node": ">=18" },
-  "files": ["js/index.js", "js/index.d.ts", "vectors/*.json", "vectors.schema.json", "grammar.ebnf"],
+  "files": ["packages/js/index.js", "packages/js/index.d.ts", "conformance/*.json", "spec/grammar.ebnf"],
   "exports": {
-    ".": { "types": "./js/index.d.ts", "default": "./js/index.js" },
-    "./vectors/*.json": "./vectors/*.json",
-    "./vectors.schema.json": "./vectors.schema.json",
-    "./grammar.ebnf": "./grammar.ebnf",
+    ".": { "types": "./packages/js/index.d.ts", "default": "./packages/js/index.js" },
+    "./conformance/*.json": "./conformance/*.json",
+    "./spec/grammar.ebnf": "./spec/grammar.ebnf",
     "./package.json": "./package.json"
   },
-  "scripts": { "test": "node --test js/test.js" },
+  "scripts": { "test": "node --test packages/js/test.js" },
   "publishConfig": { "access": "public" }
 }

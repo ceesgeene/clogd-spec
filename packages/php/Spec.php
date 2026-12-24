@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Clogd;
 
 /**
- * The CLOGD conformance vectors, built from vectors/*.yaml by build-vectors.py, for implementations'
- * tests. Each vector file is a JSON array of vectors, as vectors.schema.json describes them.
+ * The CLOGD conformance vectors, built from conformance/*.yaml by build-vectors.py, for implementations'
+ * tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
  */
 final class Spec
 {
@@ -18,7 +18,7 @@ final class Spec
     {
         $files = [];
         foreach (self::VECTOR_FILES as $name) {
-            $files[$name] = self::read('vectors/' . $name);
+            $files[$name] = self::read('conformance/' . $name);
         }
         return $files;
     }
@@ -26,18 +26,18 @@ final class Spec
     /** The JSON Schema of a vector file. */
     public static function schema(): string
     {
-        return self::read('vectors.schema.json');
+        return self::read('conformance/schema.json');
     }
 
     /** The grammar, ISO/IEC 14977 EBNF. */
     public static function grammar(): string
     {
-        return self::read('grammar.ebnf');
+        return self::read('spec/grammar.ebnf');
     }
 
     private static function read(string $path): string
     {
-        $text = file_get_contents(__DIR__ . '/../' . $path);
+        $text = file_get_contents(__DIR__ . '/../../' . $path);
         if ($text === false) {
             throw new \RuntimeException('Missing ' . $path . ' in clogd/spec.');
         }
