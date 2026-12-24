@@ -134,8 +134,11 @@ as JSON, which every language parses the same way.
 
 1. Edit `conformance/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
    YAML would read them as booleans, and the lint refuses that.
-2. Run `python3 build-vectors.py` to write the JSON. It needs PyYAML and jsonschema.
-3. Commit the YAML and the JSON together. `python3 build-vectors.py --check` fails when
+2. Run `uv run build-vectors.py` to write the JSON. uv installs PyYAML and
+   jsonschema from the script's own header. Without uv, install them with
+   `pip install --requirements-from-script build-vectors.py` (pip 26 and later)
+   or `pip install pyyaml jsonschema`, then run `python3 build-vectors.py`.
+3. Commit the YAML and the JSON together. `build-vectors.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 
 A release sets the same version in `Cargo.toml`, `package.json`,

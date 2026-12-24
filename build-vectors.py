@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pyyaml>=6", "jsonschema>=4.18"]
+# ///
 """Writes conformance/*.json from conformance/*.yaml after a lint and a schema check.
 
-    python3 build-vectors.py           write the JSON files
-    python3 build-vectors.py --check   fail when a JSON file is missing or differs (CI)
+    uv run build-vectors.py            write the JSON files
+    uv run build-vectors.py --check    fail when a JSON file is missing or differs (CI)
 
-Needs PyYAML and jsonschema.
+Without uv: pip install --requirements-from-script build-vectors.py (pip 26 and later) or
+pip install pyyaml jsonschema, then python3 build-vectors.py [--check].
 """
 import json
 import sys
