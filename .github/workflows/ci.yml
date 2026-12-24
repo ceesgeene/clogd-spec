@@ -58,6 +58,19 @@ jobs:
           EOF
           diff -u expected.txt actual.txt
 
+  text:
+    name: Text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Files follow .editorconfig
+        run: uvx --from editorconfig-checker ec
+      - name: Links between the Markdown files resolve
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --include-fragments --no-progress './**/*.md'
+
   php:
     name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest

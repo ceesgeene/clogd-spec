@@ -43,8 +43,8 @@ The context is an optional identifier for how the process runs, fixed for the li
 
 | Context | Meaning | Set by, for example |
 | --- | --- | --- |
-| `web` | Handles requests | the Drupal integration for web requests; a Node or Go server passing it at startup |
-| `cli` | Runs from a command line | the Drupal integration under Drush; a Laravel integration when `runningInConsole()` |
+| `web` | Handles requests | a framework integration for web requests; a server passing it at startup |
+| `cli` | Runs from a command line | a framework integration for console commands; a command-line entry point |
 
 - `web` and `cli` are canonical. Applications and integrations MAY use others (`worker`, `cron`, `test`).
 - `LOG_CONTEXT` sets the context and overrides an integration. Use it when the same image runs in several roles, such as a queue worker that should be treated as `worker`.
@@ -186,7 +186,7 @@ LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
 
 Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity. A shared base section goes first, per-sink refinements after.
 
-**From a map, and back.** An implementation MAY take the variables from a map instead of the process environment (`fromEnv(env: …)`), with the same names and rules. It SHOULD export the configuration back as variables, in three forms, each with prefix, from one export object (in PHP, `$config->exportEnv()->effective()`). Loaded again with the same settings in code and the same defaults, each builds the same configuration:
+**From a map, and back.** An implementation MAY take the variables from a map instead of the process environment (`fromEnv(env: …)`), with the same names and rules. It SHOULD export the configuration back as variables, in three forms, each with prefix, from one export object (for example `config.exportEnv().effective()`). Loaded again with the same settings in code and the same defaults, each builds the same configuration:
 
 - `effective`: the variables that took effect, exactly as written. Empty pattern variables stay; names that were unset or never read do not.
 - `expanded`: one variable per thing, without `LOG` and `LOG_LEVEL`. `LOG_<SINK>` for every active sink and `LOG_GROUP_<NAME>` for every referenced group hold the list’s last lead followed by all its items in order (a `/regex` suffix becomes `~"regex"`); `LOG_SINKS` is written when `LOG` sections named the sinks; options, patterns and context stay as they are.
@@ -195,6 +195,15 @@ Concatenation works as layering: implementations join the parsed item lists of e
 These maps hold secrets as given; do not log them. Names follow each language’s casing (`export_env().effective()`, `ExportEnv().Effective()`); idiomatic aliases MAY be added.
 
 ## Semantics
+
+### Two checks
+
+Implementations decide in two steps, so a record that cannot pass is never built:
+
+- `mayAllow(channel, level)` runs before the record is built, with only the logger’s channel and the call’s level.
+- `allows(record)` runs on the built record and gives the final answer.
+
+`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. A rule that looks at the record’s content, such as a field filter or a pattern, makes `mayAllow` pass and leaves the answer to `allows`. The names are informative: implementations follow their language’s naming.
 
 ### Levels
 

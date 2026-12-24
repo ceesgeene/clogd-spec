@@ -1238,5 +1238,36 @@
         "expect": true
       }
     ]
+  },
+  {
+    "name": "alternatives share one level",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, cron|queue=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "cron",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "queue",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "warning",
+        "expect": true
+      }
+    ]
   }
 ]
