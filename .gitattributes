@@ -5,6 +5,7 @@
 /spec/*.md                   export-ignore
 /.gitignore                  export-ignore
 /.gitattributes              export-ignore
+/.github                     export-ignore
 /packages/php/SpecTest.php   export-ignore
 /packages/js                 export-ignore
 /packages/rust               export-ignore

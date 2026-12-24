@@ -17,7 +17,7 @@
     },
     "archive": {
         "exclude": [
-            "/build-vectors.py", "/conformance/*.yaml", "/spec/*.md", "/.gitignore", "/.gitattributes",
+            "/build-vectors.py", "/conformance/*.yaml", "/spec/*.md", "/.gitignore", "/.gitattributes", "/.github",
             "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python", "/packages/java",
             "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go", "/jitpack.yml"
         ]
