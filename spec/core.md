@@ -8,7 +8,7 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 
 | Variable | Format | Example |
 | --- | --- | --- |
-| `LOG` | Compact form: sections `keys:directive` separated by `;` | `stderr\|sentry:notice,@noise;file:off,@audit` |
+| `LOG` | Compact form: sections `keys:directive` separated by `;` | `stderr: notice, @noise=warning; sentry: error; file: off, @audit` |
 | `LOG_CONTEXT` | Sets the context (optional) | `worker` |
 | `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
 | `LOG_SINKS_<CONTEXT>` | Active sinks in one context; replaces `LOG_SINKS` there | `LOG_SINKS_CLI=stderr,sentry` |
@@ -176,7 +176,7 @@ Each source replaces the previous one; nothing merges across sources. Within one
 `LOG_SINKS[_<CONTEXT>]` decides which sinks exist; `LOG` sections and `LOG_<SINK>` decide how each one filters. When `LOG_SINKS` sets the active set, a `LOG` section does not add a sink. A section with an empty directive (`sentry:`) uses the base level. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
 
 ```bash
-# Incident: Sentry quota exhausted. Leave LOG and LOG_SINKS alone.
+# Incident: Sentry quota exhausted. Leave LOG and LOG_SINKS alone (groups as defined above).
 LOG_SINKS=stderr,sentry,file
 LOG='stderr:notice,@noise; sentry:error,runtime=warning; file:off,@audit'
 LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
@@ -236,6 +236,8 @@ Implementations MAY declare extra level names with a severity number (Java `fine
 | `@g` | Each member’s own level |
 | `@g=level` | Forces that level on every member, at any depth |
 
+Unlike a bare channel, which logs at `all`, a bare group keeps the levels its definition gives.
+
 Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
 
 ### Channel hierarchy
@@ -273,7 +275,7 @@ LOG_STDERR='warning, app=info, *~"User"=off, app~"User"=debug, app{uid=1}~"User"
 | `app`, “User 5”, uid 1 | `app{uid=1}~"User"=error` | Same channel; two filters beat one |
 | `runtime`, “User 5” | `*~"User"=off` | The only rule that matches |
 
-The default applies only when no rule matches. Post-filtering follows from rule 5: `off,@audit,content=off` drops `content`.
+The default applies only when no rule matches. Post-filtering follows from rule 5: `off,@audit,content=off` drops `content`, a member of `@audit`.
 
 ### Vetoes
 

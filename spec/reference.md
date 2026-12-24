@@ -133,7 +133,8 @@ LOG_EXCLUDE='^Deprecated'
 Needs Patterns. Deprecations are vetoed everywhere, `runtime` session warnings stay out of stderr, and Sentry only gets timeouts and deadlocks. An overlay switches the file sink off with one extra variable.
 
 ```bash
-LOG='*:!~"^Deprecated";
+LOG='@audit: info, user, content, system;
+     *:!~"^Deprecated";
      stderr:notice, runtime~"session"=off;
      sentry:error, ~"(?i)timeout|deadlock";
      file:off, @audit'
