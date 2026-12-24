@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/clogd/clogd-spec/conformance/schema.json",
+  "$id": "https://clogd.github.io/spec/0.1/schema.json",
   "title": "CLOGD conformance vectors",
   "type": "array",
   "items": { "$ref": "#/$defs/vector" },

@@ -23,7 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: The JSON matches the YAML, the lint and the schema
         run: uv run build-vectors.py --check
-      - name: The four manifests carry one version, and a tag matches it
+      - name: The manifests and the schema $id carry one version, and a tag matches it
         shell: sh
         run: |
           set -eu
@@ -31,10 +31,12 @@ jobs:
           cargo=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
           python=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
           maven=$(sed -n 's|^    <version>\(.*\)</version>$|\1|p' packages/java/pom.xml | head -n 1)
-          echo "package.json=$npm Cargo.toml=$cargo pyproject.toml=$python pom.xml=$maven"
+          schema=$(sed -n 's|^  "\$id": "https://clogd.github.io/spec/\(.*\)/schema.json",$|\1|p' conformance/schema.json)
+          echo "package.json=$npm Cargo.toml=$cargo pyproject.toml=$python pom.xml=$maven schema.json=$schema"
           for v in "$npm" "$cargo" "$python" "$maven"; do
             if [ -z "$v" ] || [ "$v" != "$npm" ]; then echo "The versions differ, or one was not found." >&2; exit 1; fi
           done
+          if [ "$schema" != "${npm%.*}" ]; then echo "The schema \$id is for $schema, the version is $npm." >&2; exit 1; fi
           case "$GITHUB_REF" in
             refs/tags/v*)
               if [ "${GITHUB_REF#refs/tags/v}" != "$npm" ]; then echo "Tag ${GITHUB_REF#refs/tags/} does not match version $npm." >&2; exit 1; fi ;;
