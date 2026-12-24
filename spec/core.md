@@ -53,12 +53,12 @@ The context is an optional identifier for how the process runs, fixed for the li
 
 ### Channel attribute
 
-Some loggers have no channels, only attributes (Go’s `log/slog`). For those, the channel is the value of one top-level attribute set on the logger.
+Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapters expose one attribute as the channel.
 
 - The attribute is named `channel` by default. Implementations MUST let the application configure that name in code. It is not a variable: the name is part of how the code logs, and changing it per deployment would turn every channel rule into a rule for the empty channel.
 - One name only, with no fallback list.
-- The channel is taken from the logger only, never from the attributes of a single log call. `mayAllow` runs before a call’s attributes exist, and both checks must see the same channel.
-- Without the attribute, the channel is empty. A `channel` attribute inside a group, or on a single call, is an ordinary field.
+- Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known before a record is built, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
+- Without the attribute, the channel is empty. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does, and it cannot be written as one (`""` is `E_INVALID_ITEM`).
 
 ## Grammar
 

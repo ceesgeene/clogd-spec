@@ -677,3 +677,13 @@
   - {channel: queue, level: debug, expect: true}
   - {channel: app, level: debug, expect: false}
   - {channel: app, level: warning, expect: true}
+- name: the empty channel matches * but no name
+  profile: core
+  env:
+    LOG_STDERR: warning, app=debug, *=info
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: '', level: info, expect: true}
+  - {channel: '', level: debug, expect: false}
+  - {channel: app, level: debug, expect: true}
