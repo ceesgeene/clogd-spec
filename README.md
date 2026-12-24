@@ -68,7 +68,6 @@ clogd-spec/
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
 ├── go.mod, spec.go       the Go module, which embeds from the root
-@+2|├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
 

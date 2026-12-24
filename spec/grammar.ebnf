@@ -152,7 +152,7 @@
 *)
 
 
-(* ── 0. Variable names ─────────────────────────────────────────── *)
+(* ── 0. Variable names ───────────────────────────────────────────── *)
 
 variable-name   = compact-name
                 | prefix , rest ;
@@ -175,7 +175,7 @@ ident           = ident-char , { ident-char | "_" } ;
 ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 
-(* ── 1. Variable values ──────────────────────────────────────── *)
+(* ── 1. Variable values ──────────────────────────────────────────── *)
 
 compact-value   = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
@@ -190,7 +190,7 @@ pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[
                                                            empty = pattern disabled          *)
 
 
-(* ── 2. Sections (compact value) ───────────────────────────────── *)
+(* ── 2. Sections (compact value) ─────────────────────────────────── *)
 
 section         = keys , ":" , directive ;              (* each section is one directive     *)
 keys            = sink-keys | group-keys ;              (* never mixed                       *)
@@ -200,7 +200,7 @@ group-keys      = group-ref , { "|" , group-ref } ;
 group-ref       = "@" , ascii-name ;
 
 
-(* ── 3. Directives ─────────────────────────────────────────────── *)
+(* ── 3. Directives ───────────────────────────────────────────────── *)
 
 directive       = [ lead ] , { "," , [ item ] } ,
                   [ regex-suffix ] ;                    (* empty items are ignored           *)
@@ -233,7 +233,7 @@ channel         = name-char , { name-char }             (* exact name, or glob w
                 | quoted ;                              (* exact name, any characters        *)
 
 
-(* ── 4. Field filters ─────────────────────────────────────────── *)
+(* ── 4. Field filters ────────────────────────────────────────────── *)
 
 blocks          = span-block , [ field-block ]          (* both must match                   *)
                 | field-block ;
@@ -270,7 +270,7 @@ pattern         = quoted | bare-pattern ;               (* quote any pattern tha
 bare-pattern    = value-char , { value-char } ;
 
 
-(* ── 5. Levels ─────────────────────────────────────────────────── *)
+(* ── 5. Levels ───────────────────────────────────────────────────── *)
 
 level-name      = ascii-name ;                          (* canonical-level, or a name the
                                                            implementation declares           *)
@@ -292,7 +292,7 @@ canonical-level =                                       (* severity on the OTel 
                                                            Appendix B                        *)
 
 
-(* ── 6. Lexical ────────────────────────────────────────────────── *)
+(* ── 6. Lexical ──────────────────────────────────────────────────── *)
 
 name            = name-char , { name-char } ;
 ascii-name      = letter , { letter | digit } ,
