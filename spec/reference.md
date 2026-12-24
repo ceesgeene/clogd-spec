@@ -69,8 +69,7 @@ The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are pub
 
 The [README](../README.md#this-repository) shows the repository layout.
 
-
-- Every string in the YAML is quoted. YAML 1.1 parsers read a bare `off`, `on`, `yes` or `no` as a boolean, so the lint rejects a boolean anywhere but `expect` and record `fields`.
+- YAML 1.1 parsers read a bare `off`, `on`, `yes` or `no` as a boolean, so the lint rejects a boolean anywhere but `expect` and record `fields`: quote such values.
 - `build-vectors.py` writes the JSON; `build-vectors.py --check` fails in CI when a JSON file is missing or differs from its YAML, when the lint finds a boolean, or when a vector breaks the schema.
 - The schema rejects unknown keys, so a typo such as `expects:` fails instead of being ignored.
 - Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/schema.json`.

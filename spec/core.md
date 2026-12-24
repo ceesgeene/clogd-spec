@@ -292,7 +292,7 @@ The vetoes of a sink are the union of the following; items 2 to 4 exist only wit
 
 ### Error handling
 
-- Configuration errors MUST NOT stop logging or the application. Implementations fail open per item.
-- An invalid item, block or filter drops that item. A broken filter never widens a rule.
+- A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
+- When errors drop instead of refusing (Block or Drop mode), an invalid item, block or filter drops that item. A broken filter never widens a rule.
 - Invalid sections, unknown groups and recursive groups are skipped.
-- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). An error refuses the whole configuration by default; implementations MAY instead offer to drop what is invalid (see What errors do). Implementations SHOULD also expose each sink’s and each group’s directives.
+- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s and each group’s directives.

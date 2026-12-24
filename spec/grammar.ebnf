@@ -156,7 +156,8 @@
 
 variable-name   = compact-name
                 | prefix , rest ;
-compact-name    = ? the prefix without its trailing "_" ? ;  (* LOG                          *)
+compact-name    = ? the prefix without its trailing "_" ? ;
+                                                        (* LOG                               *)
 prefix          = ? "LOG_", unless configured ? ;
 
 rest            = "SINKS" , [ "_" , ident ]             (* SINKS, SINKS_CLI                  *)
@@ -178,10 +179,12 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 compact-value   = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
-level-value     = level-name ;                          (* LOG_LEVEL: base for every sink; no range *)
-sink-list-value = [ ascii-name , { "," , ascii-name } ] ;           (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
+level-value     = level-name ;                          (* LOG_LEVEL: base for every sink;
+                                                           no range                          *)
+sink-list-value = [ ascii-name , { "," , ascii-name } ] ;
+                                                        (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
                                                            the set of active sinks           *)
-context-value   = ascii-name ;                                (* LOG_CONTEXT                       *)
+context-value   = ascii-name ;                          (* LOG_CONTEXT                       *)
 pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[_<NAME>],
                                                            LOG_[<SINK>_]EXCLUDE[_<NAME>];
                                                            empty = pattern disabled          *)
@@ -189,10 +192,10 @@ pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[
 
 (* ── 2. Sections (compact value) ───────────────────────────────── *)
 
-section         = keys , ":" , directive ;              (* each section is one directive    *)
+section         = keys , ":" , directive ;              (* each section is one directive     *)
 keys            = sink-keys | group-keys ;              (* never mixed                       *)
 sink-keys       = sink-key , { "|" , sink-key } ;
-sink-key        = ascii-name | "*" ;                          (* "*" = every active sink           *)
+sink-key        = ascii-name | "*" ;                    (* "*" = every active sink           *)
 group-keys      = group-ref , { "|" , group-ref } ;
 group-ref       = "@" , ascii-name ;
 
@@ -204,10 +207,11 @@ directive       = [ lead ] , { "," , [ item ] } ,
 lead            = default-level                         (* single bare word: always a level  *)
                 | item ;
 default-level   = level ;
-level           = level-name , [ ".." , level-name ] ;  (* min..max: both ends included     *)
+level           = level-name , [ ".." , level-name ] ;  (* min..max: both ends included      *)
 item            = veto
                 | pattern-item
-                | target , { directive-pattern } , [ "=" , level ] ;       (* no level: "all" in a directive,
+                | target , { directive-pattern } , [ "=" , level ] ;
+                                                        (* no level: "all" in a directive,
                                                            the group default in a group      *)
 veto            = "!" , names , [ blocks ]              (* drop those channels, or their
                                                            records that match the blocks;
@@ -233,10 +237,12 @@ channel         = name-char , { name-char }             (* exact name, or glob w
 
 blocks          = span-block , [ field-block ]          (* both must match                   *)
                 | field-block ;
-span-block      = "[" , span-name , [ field-block ] , "]"  (* a span around the record       *)
-                | "[" , field-block , "]" ;            (* any span                          *)
-field-block     = "{" , filter , { "," , filter } , "}" ;  (* AND; the record's own fields   *)
-span-name       = quoted | span-char , { span-char } ;  (* glob allowed              *)
+span-block      = "[" , span-name , [ field-block ] , "]"
+                                                        (* a span around the record          *)
+                | "[" , field-block , "]" ;             (* any span                          *)
+field-block     = "{" , filter , { "," , filter } , "}" ;
+                                                        (* AND; the record's own fields      *)
+span-name       = quoted | span-char , { span-char } ;  (* glob allowed                      *)
 filter          = presence | comparison | numeric | match ;
 presence        = [ "!" ] , field ;                     (* present / absent                  *)
 comparison      = [ "?" ] , field , ( "=" | "!=" ) , operand , { "|" , operand } ;
@@ -244,8 +250,8 @@ operand         = range                                 (* a bare value that is 
                                                            always a range; quoted it is text *)
                 | value ;
 range           = ? number , ".." , number, with no whitespace in between ? ;
-                                                        (* numeric, both ends included;
-                                                           min above max: E_INVALID_FIELD_FILTER *)
+                                                        (* numeric, both ends included; min
+                                                           above max: E_INVALID_FIELD_FILTER *)
 numeric         = [ "?" ] , field , ( "<=" | ">=" | "<" | ">" ) , number ;
                                                         (* numeric order; a field that is
                                                            not a number never matches        *)
@@ -266,7 +272,7 @@ bare-pattern    = value-char , { value-char } ;
 
 (* ── 5. Levels ─────────────────────────────────────────────────── *)
 
-level-name      = ascii-name ;                                (* canonical-level, or a name the
+level-name      = ascii-name ;                          (* canonical-level, or a name the
                                                            implementation declares           *)
 
 canonical-level =                                       (* severity on the OTel scale:       *)
@@ -278,7 +284,7 @@ canonical-level =                                       (* severity on the OTel 
                 | "notice"                              (*   10                              *)
                 | "warning" | "warn"                    (*   13                              *)
                 | "error" | "err"                       (*   17                              *)
-                | "critical" | "crit"                  (*   18                              *)
+                | "critical" | "crit"                   (*   18                              *)
                 | "alert"                               (*   19                              *)
                 | "emergency" | "emerg" | "fatal" ;     (*   21                              *)
                                                         (* the syslog column of OTel's example
@@ -297,13 +303,13 @@ letter          = ? "A" to "Z" or "a" to "z" ? ;
 digit           = ? "0" to "9" ? ;
 number          = [ "-" ] , digit , { digit } , [ "." , digit , { digit } ] ;
 quoted          = '"' , { quoted-char | escape } , '"' ;
-escape          = "\" , ( '"' | "\" ) ;                (* \" and \\; other backslashes are
+escape          = "\" , ( '"' | "\" ) ;                 (* \" and \\; other backslashes are
                                                            ordinary quoted-chars             *)
 
 name-char       = ? any character except ; , = | [ ] { } " ~ / # ? ;
                                                         (* ":" before whitespace: rule 17    *)
 pattern-char    = ? any character except whitespace and ~ / : ; , = | [ ] { } " # ? ;
-suffix-char     = ? any character except ; # ? ;         (* ";" only ends it in LOG           *)
+suffix-char     = ? any character except ; # ? ;        (* ";" only ends it in LOG           *)
 segment-char    = ? any character except . , = ! ~ ? < > | [ ] { } " # ? ;
 value-char      = ? any character except , | [ ] { } " # ? ;
 span-char       = ? any character except whitespace and = ~ , | [ ] { } " ! # ? ;
