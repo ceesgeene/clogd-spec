@@ -17,7 +17,7 @@
                                  colons are name characters, rule 17)
        ","  items / filters
        "="  target → level      (last top-level occurrence)
-       "|"  alternatives        (keys, names, values)
+       "|"  multiple            (keys, names, values)
   3. A target is its names, then at most one span block "[ ]", then at
      most one field block "{ }", in that order. Parsers find the blocks by
      scanning back from the end of the target, bracket- and quote-aware.
@@ -147,7 +147,7 @@
      record data, in an implementation-defined way. Without spans, span
      blocks never match. A span name with "=", "~" or "|" is
      E_INVALID_FIELD_BLOCK.
- 22. Blocks have no alternatives. For OR across blocks, write several
+ 22. "|" never joins blocks. For OR across blocks, write several
      rules ("{a=1}=debug, {b=2}=debug"), several vetoes, or a group.
 *)
 
@@ -226,7 +226,7 @@ regex-suffix    = "/" , { suffix-char } ;               (* to the end of the dir
                                                            taken literally                   *)
 target          = names , [ blocks ]
                 | blocks ;                              (* blocks only: any channel; names'
-                                                           alternatives share the blocks     *)
+                                                           all names share the blocks       *)
 names           = target-name , { "|" , target-name } ;
 target-name     = group-ref | channel ;
 channel         = name-char , { name-char }             (* exact name, or glob with * ?      *)

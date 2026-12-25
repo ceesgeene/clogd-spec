@@ -732,7 +732,7 @@
     ]
   },
   {
-    "name": "an empty alternative is skipped",
+    "name": "an empty name is skipped",
     "profile": "core",
     "on_error": "drop",
     "env": {
@@ -740,7 +740,7 @@
     },
     "sink": "stderr",
     "diagnostics": [
-      "E_EMPTY_ALTERNATIVE"
+      "E_EMPTY_NAME"
     ],
     "cases": [
       {
@@ -756,7 +756,7 @@
     ]
   },
   {
-    "name": "an empty alternative in a veto drops the veto",
+    "name": "an empty name in a veto drops the veto",
     "profile": "core",
     "on_error": "drop",
     "env": {
@@ -764,7 +764,7 @@
     },
     "sink": "stderr",
     "diagnostics": [
-      "E_EMPTY_ALTERNATIVE"
+      "E_EMPTY_NAME"
     ],
     "cases": [
       {
@@ -1240,7 +1240,7 @@
     ]
   },
   {
-    "name": "alternatives share one level",
+    "name": "multiple names share one level",
     "profile": "core",
     "env": {
       "LOG_STDERR": "warning, cron|queue=debug"

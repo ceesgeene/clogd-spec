@@ -27,7 +27,7 @@ LOG='stderr: info, app=debug, !~"^Health check";
 Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,
 `hyper::proto=debug`, the `/regex` suffix and span filters such as
 `[request{user=5}]` mean the same). CLOGD adds sinks, level ranges, named
-groups, `|` alternatives, glob channels, field filters with regexes, vetoes and
+groups, multiple names with `|`, glob channels, field filters with regexes, vetoes and
 pattern items. Levels are OpenTelemetry severity numbers.
 
 > **Status:** 0.1.0-draft. The syntax may still change.

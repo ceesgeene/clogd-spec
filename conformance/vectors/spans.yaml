@@ -93,7 +93,7 @@
   sink: stderr
   diagnostics:
   - E_INVALID_FIELD_BLOCK
-- name: span blocks have no alternatives
+- name: span blocks are never joined by |
   profile: spans
   env:
     LOG_STDERR: warning, [request|job]=debug

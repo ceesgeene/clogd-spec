@@ -441,23 +441,23 @@
     LOG_STDERR: 'info, "app=debug'
   sink: stderr
   diagnostics: [E_UNBALANCED, E_INVALID_ITEM]
-- name: an empty alternative is skipped
+- name: an empty name is skipped
   profile: core
   on_error: drop
   env:
     LOG_STDERR: info, a||b=debug
   sink: stderr
-  diagnostics: [E_EMPTY_ALTERNATIVE]
+  diagnostics: [E_EMPTY_NAME]
   cases:
   - {channel: a, level: debug, expect: true}
   - {channel: b, level: debug, expect: true}
-- name: an empty alternative in a veto drops the veto
+- name: an empty name in a veto drops the veto
   profile: core
   on_error: drop
   env:
     LOG_STDERR: info, !runtime|
   sink: stderr
-  diagnostics: [E_EMPTY_ALTERNATIVE]
+  diagnostics: [E_EMPTY_NAME]
   cases:
   - {channel: runtime, level: info, expect: true}
 - name: a recursive group
@@ -666,7 +666,7 @@
   effective: 'info,, app=debug,'
   cases:
   - {channel: app, level: debug, expect: true}
-- name: alternatives share one level
+- name: multiple names share one level
   profile: core
   env:
     LOG_STDERR: warning, cron|queue=debug

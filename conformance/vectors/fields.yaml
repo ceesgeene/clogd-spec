@@ -63,7 +63,7 @@
   sink: stderr
   diagnostics:
   - E_INVALID_FIELD_BLOCK
-- name: field blocks have no alternatives
+- name: field blocks are never joined by |
   profile: fields
   env:
     LOG_STDERR: warning, app{uid=1}|{uid=2}=debug

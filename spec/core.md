@@ -72,7 +72,7 @@ Separators, from loosest to tightest binding:
 | `:` | keys from directive | first top-level occurrence in a section; required (see Colons) |
 | `,` | items, filters |  |
 | `=` | target from level | last top-level occurrence |
-| `\|` | alternatives: keys, names, values |  |
+| `\|` | multiple keys, names or values |  |
 | `!` (leading) | veto before a channel name, `[` or `{`; absence before a field | start of an item or filter |
 | `~` / `!~` | pattern (regex on template) | start of an item: for the whole sink; after a target: for that directive |
 | `/` | Rust regex suffix | first top-level occurrence; runs to the end of the directive |
@@ -230,13 +230,15 @@ Implementations MAY declare extra level names with a severity number (Java `fine
 | Form | Level |
 | --- | --- |
 | lead: a single bare word | Default for this directive; MUST be a known level name or a level range, else `E_UNKNOWN_LEVEL` and dropped |
-| `target=level` | That level for every alternative |
+| `target=level` | That level for each name |
 | bare `target` in a directive | `all` (Rust rule) |
 | bare member in a group | Group default, else outer group default, else `all` |
 | `@g` | Each member’s own level |
 | `@g=level` | Forces that level on every member, at any depth |
 
 Unlike a bare channel, which logs at `all`, a bare group keeps the levels its definition gives.
+
+A target may hold multiple names: `cron|queue=debug` sets the minimum level of both channels to debug.
 
 Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
 
