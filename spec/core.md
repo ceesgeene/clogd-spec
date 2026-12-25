@@ -249,10 +249,14 @@ Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in 
 
 Channels can form a hierarchy. An implementation MAY declare a separator: `.` for Python’s `logging` and Java’s loggers, `::` for Rust targets. With a separator, a rule for channel `a` also matches every channel that starts with `a` followed by the separator (`a.b`, `a.b.c`), but not `ab`. Without one, channels are flat and a rule matches its own channel only.
 
-- The separator is fixed by the implementation or integration and passed to the core configuration in code; it is not a variable.
-- It applies to channel names in rules and group members. Globs still match the whole channel text: `orders*` matches `orderservice` too.
-- A descendant match ranks below an exact match and above any glob; a deeper ancestor beats a shallower one (see Rule selection).
+- The separator is fixed by the implementation or integration and passed to the core configuration in code; it is not a variable. It is one or more characters, none of them whitespace, `"`, `*` or `?`; implementations MUST refuse any other separator.
+- A channel name that contains a character with syntax meaning, such as `/`, `~` or `,`, is written quoted, as any such name is. `.`, `::` and `:` need no quotes; `/`, as in Go import paths and OpenTelemetry scope names, does.
+- The hierarchy applies to channel names in rules and group members, quoted or not: with separator `/`, `"api/orders"` also covers `api/orders/refund`.
+- Globs match the whole channel text and never follow the hierarchy: `orders*` matches `orderservice` and `orders.payment.refund`, but `order?` does not match `orders.payment`; `order?*` does.
+- Only a name, the separator and at least one more character make a descendant. `a.`, `.a` and `a..b` are ordinary names.
+- Ancestors and globs rank by the literal characters they pin down (see Rule selection): with `orders=debug, orders.pay*=error`, `orders.payment` logs from error.
 - Channel vetoes match names the same way: with separator `.`, `!orders` also drops `orders.payment` (see Vetoes).
+- An adapter MAY map the logger’s own separator to another one, such as `/` to `:`, so channel names need no quotes and globs work on them. The mapping is set in code, MUST be one-to-one (the new separator never occurs in the logger’s names), and applies to matching only: records keep their original channel name. Adapters that map SHOULD document it.
 - `mayAllow` MUST use the same matching as `allows`.
 
 With separator `.`, `warning, orders=debug, orders.legacy=error` logs `orders.payment` from debug, `orders.legacy.import` from error, and `orderservice` from warning. This is how `RUST_LOG` targets and Python and Java logger levels already behave.
@@ -262,8 +266,8 @@ With separator `.`, `warning, orders=debug, orders.legacy=error` logs `orders.pa
 The first criterion that separates two matching rules decides:
 
 1. A rule with conditions (field filters, span blocks or directive patterns) beats any rule without.
-2. Exact channel beats ancestor (with a hierarchy separator; a deeper ancestor beats a shallower one), ancestor beats glob, glob beats any channel.
-3. Longer glob beats shorter glob.
+2. Exact channel beats any other match; a rule without a channel name comes last.
+3. Among ancestors (with a hierarchy separator) and globs, more literal characters beat fewer; `*` and `?` don’t count. On a tie, an ancestor beats a glob.
 4. More filters beats fewer: field-block filters, span blocks and their filters together. Each directive pattern counts as one filter.
 5. Later definition beats earlier (after concatenation).
 

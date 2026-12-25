@@ -687,3 +687,55 @@
   - {channel: '', level: info, expect: true}
   - {channel: '', level: debug, expect: false}
   - {channel: app, level: debug, expect: true}
+- name: a glob below an ancestor beats the ancestor
+  profile: core
+  separator: .
+  env:
+    LOG_STDERR: warning, orders=debug, orders.pay*=error
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: orders.payment, level: warning, expect: false}
+  - {channel: orders.payment, level: error, expect: true}
+  - {channel: orders.refund, level: debug, expect: true}
+- name: globs never follow the hierarchy
+  profile: core
+  separator: .
+  env:
+    LOG_STDERR: warning, order?=debug
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: orders, level: debug, expect: true}
+  - {channel: orders.payment, level: debug, expect: false}
+- name: a quoted ancestor with separator /
+  profile: core
+  separator: /
+  env:
+    LOG_STDERR: warning, "api/orders"=debug
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: api/orders/refund, level: debug, expect: true}
+  - {channel: api/ordersx, level: debug, expect: false}
+  - {channel: api, level: debug, expect: false}
+- name: a veto follows the hierarchy
+  profile: core
+  separator: .
+  env:
+    LOG_STDERR: debug, !orders
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: orders.payment, level: error, expect: false}
+  - {channel: ordersx, level: error, expect: true}
+- name: a separator of two characters
+  profile: core
+  separator: '::'
+  env:
+    LOG_STDERR: warning, hyper::proto=debug
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: hyper::proto::h1, level: debug, expect: true}
+  - {channel: hyper::protocol, level: debug, expect: false}
