@@ -226,7 +226,7 @@ regex-suffix    = "/" , { suffix-char } ;               (* to the end of the dir
                                                            taken literally                   *)
 target          = names , [ blocks ]
                 | blocks ;                              (* blocks only: any channel; names'
-                                                           all names share the blocks       *)
+                                                           all names share the blocks        *)
 names           = target-name , { "|" , target-name } ;
 target-name     = group-ref | channel ;
 channel         = name-char , { name-char }             (* exact name, or glob with * ?      *)
