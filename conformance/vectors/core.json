@@ -1095,7 +1095,7 @@
     "diagnostics": []
   },
   {
-    "name": "exact beats glob, longer glob beats shorter, later beats earlier",
+    "name": "exact beats glob, longer prefix beats shorter, later beats earlier",
     "profile": "core",
     "env": {
       "LOG_STDERR": "warning, app*=error, app.c*=debug, app.cache=info, x=debug, x=error"
@@ -1413,6 +1413,58 @@
         "channel": "hyper::protocol",
         "level": "debug",
         "expect": false
+      }
+    ]
+  },
+  {
+    "name": "a longer literal prefix beats more literal characters",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, orders*=debug, *.payment=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "orders.payment",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "billing.payment",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "billing.payment",
+        "level": "error",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "on an equal prefix, more literal characters win",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, ord*=debug, ord*.pay*=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "orders.payment",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "orders.payment",
+        "level": "error",
+        "expect": true
+      },
+      {
+        "channel": "orders.refund",
+        "level": "debug",
+        "expect": true
       }
     ]
   }

@@ -254,7 +254,7 @@ Channels can form a hierarchy. An implementation MAY declare a separator: `.` fo
 - The hierarchy applies to channel names in rules and group members, quoted or not: with separator `/`, `"api/orders"` also covers `api/orders/refund`.
 - Globs match the whole channel text and never follow the hierarchy: `orders*` matches `orderservice` and `orders.payment.refund`, but `order?` does not match `orders.payment`; `order?*` does.
 - Only a name, the separator and at least one more character make a descendant. `a.`, `.a` and `a..b` are ordinary names.
-- Ancestors and globs rank by the literal characters they pin down (see Rule selection): with `orders=debug, orders.pay*=error`, `orders.payment` logs from error.
+- Ancestors and globs rank by their literal prefix (see Rule selection): with `orders=debug, orders.pay*=error`, `orders.payment` logs from error.
 - Channel vetoes match names the same way: with separator `.`, `!orders` also drops `orders.payment` (see Vetoes).
 - An adapter MAY map the logger’s own separator to another one, such as `/` to `:`, so channel names need no quotes and globs work on them. The mapping is set in code, MUST be one-to-one (the new separator never occurs in the logger’s names), and applies to matching only: records keep their original channel name. Adapters that map SHOULD document it.
 - `mayAllow` MUST use the same matching as `allows`.
@@ -267,7 +267,7 @@ The first criterion that separates two matching rules decides:
 
 1. A rule with conditions (field filters, span blocks or directive patterns) beats any rule without.
 2. Exact channel beats any other match; a rule without a channel name comes last.
-3. Among ancestors (with a hierarchy separator) and globs, more literal characters beat fewer; `*` and `?` don’t count. On a tie, an ancestor beats a glob.
+3. Among ancestors (with a hierarchy separator) and globs, a longer literal prefix beats a shorter: the characters before the first `*` or `?`, or an ancestor’s whole name. On a tie, more literal characters beat fewer (`*` and `?` don’t count), and then an ancestor beats a glob. So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
 4. More filters beats fewer: field-block filters, span blocks and their filters together. Each directive pattern counts as one filter.
 5. Later definition beats earlier (after concatenation).
 
