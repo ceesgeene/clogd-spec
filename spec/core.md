@@ -51,14 +51,15 @@ The context is an optional identifier for how the process runs, fixed for the li
 - The context selects `LOG_SINKS_<CONTEXT>` (see Active sinks). It is not a field of the record: to keep a sink out of one context, leave it out of that context’s list, as in `LOG_SINKS_CLI=stderr`.
 - With no context, no `LOG_SINKS_<CONTEXT>` variable is used. Discovery still recognises them, so they never become sink names, and they cause no diagnostic: the same environment may be shared with processes that do set a context.
 
-### Channel attribute
+### Missing channels
 
-Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapters expose one attribute as the channel.
+Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapters can expose one attribute as the channel, or give records a default channel.
 
-- The attribute is named `channel` by default. Implementations MUST let the application configure that name in code. It is not a variable: the name is part of how the code logs, and changing it per deployment would turn every channel rule into a rule for the empty channel.
+- The attribute is named `channel` by default. Implementations SHOULD let the application configure that name in code. It is not a variable: the name is part of how the code logs, and changing it per deployment would turn every channel rule into a rule for the empty channel.
 - One name only, with no fallback list.
 - Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known when `mayAllow` runs, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
-- Without the attribute, the channel is empty. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does, and it cannot be written as one (`""` is `E_INVALID_ITEM`).
+- Implementations MAY let the application set a default channel in code, such as `app`. It applies only to a record without a channel and never replaces one. Like the attribute name, it is not a variable.
+- A record without a channel has the default channel, or the empty channel when none is set. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does, and it cannot be written as one (`""` is `E_INVALID_ITEM`).
 
 ## Grammar
 
