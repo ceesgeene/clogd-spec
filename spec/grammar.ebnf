@@ -12,7 +12,7 @@
   2. Separators only count at the top level of their context: inside
      "[ ]", "{ }" and '" "' the outer separators are ordinary characters.
      From loosest to tightest:
-       ";"  sections            (compact value only)
+       ";"  sections            (LOG only)
        ":"  keys → directive    (first top-level occurrence; later
                                  colons are name characters, rule 17)
        ","  items / filters
@@ -46,7 +46,7 @@
      bare word (no "=", "|", "@", "[", "{", "!", "~", quotes) is ALWAYS a default level,
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
-  9. "Lead" applies per directive: each compact section, each LOG_<SINK>,
+  9. "Lead" applies per directive: each LOG section, each LOG_<SINK>,
      LOG_GROUP_<NAME> value, each @name section. LOG_LEVEL is an
      implicit first directive of every sink: a lone lead.
      Implementations concatenate parsed item lists, never raw strings,
@@ -154,9 +154,9 @@
 
 (* ── 0. Variable names ───────────────────────────────────────────── *)
 
-variable-name   = compact-name
+variable-name   = log-name
                 | prefix , rest ;
-compact-name    = ? the prefix without its trailing "_" ? ;
+log-name        = ? the prefix without its trailing "_" ? ;
                                                         (* LOG                               *)
 prefix          = ? "LOG_", unless configured ? ;
 
@@ -177,7 +177,7 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 (* ── 1. Variable values ──────────────────────────────────────────── *)
 
-compact-value   = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
+log-value       = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink;
                                                            no range                          *)
@@ -190,7 +190,7 @@ pattern-value   = [ pattern ] ;                         (* LOG_[<SINK>_]INCLUDE[
                                                            empty = pattern disabled          *)
 
 
-(* ── 2. Sections (compact value) ─────────────────────────────────── *)
+(* ── 2. Sections (LOG) ───────────────────────────────────────────── *)
 
 section         = keys , ":" , directive ;              (* each section is one directive     *)
 keys            = sink-keys | group-keys ;              (* never mixed                       *)

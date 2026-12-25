@@ -4,7 +4,7 @@ Profile: **Core**, required of every implementation. This chapter defines the va
 
 ## Variables
 
-All variables share a prefix. The default prefix is `LOG_`; implementations MAY make it configurable. In this spec the compact variable is called `LOG`: the prefix without its trailing `_`.
+All variables share a prefix. The default prefix is `LOG_`; implementations MAY make it configurable. In this spec the single variable is called `LOG`: the prefix without its trailing `_`.
 
 | Variable | Format | Example |
 | --- | --- | --- |
