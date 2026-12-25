@@ -759,3 +759,14 @@
   - {channel: orders.payment, level: warning, expect: false}
   - {channel: orders.payment, level: error, expect: true}
   - {channel: orders.refund, level: debug, expect: true}
+- name: a trailing separator makes no descendant
+  profile: core
+  separator: .
+  env:
+    LOG_STDERR: warning, app=debug
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: app.db, level: debug, expect: true}
+  - {channel: app., level: debug, expect: false}
+  - {channel: .app, level: debug, expect: false}
