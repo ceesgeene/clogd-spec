@@ -25,7 +25,7 @@ Where a logging library keeps no format string, the template is the message (see
 
 **Directive patterns.** Directly after a target and its blocks, a pattern narrows that directive: `T{f=v}~P=level` applies only to records of `T` with `f=v` whose template matches `P`, and `T!~P=level` only to those whose template does not. A directive pattern selects records for the rule; it never drops them by itself. Several patterns on one directive are AND’d, and each counts as one filter in rule selection. `T~P=off` drops matching records of `T` only, where the item `!~P` drops them from the whole sink.
 
-**Rust `/regex` suffix.** For compatibility with `RUST_LOG`, a directive MAY end with `/` and a regex: everything after the first `/` outside quotes, brackets and braces, up to the end of the directive (in the compact form, the next `;`), trimmed and taken literally. It is the same as a final item `~"regex"`. Channel names therefore never contain `/`. A regex with `;`, or one that should apply next to other pattern items, is written as `~"…"`.
+**Rust `/regex` suffix.** For compatibility with `RUST_LOG`, a directive MAY end with `/` and a regex: everything after the first `/` outside quotes, brackets and braces, up to the end of the directive (in a single-variable configuration, the next `;`), trimmed and taken literally. It is the same as a final item `~"regex"`. Channel names therefore never contain `/`. A regex with `;`, or one that should apply next to other pattern items, is written as `~"…"`.
 
 ```bash
 LOG_GROUP_NOISE='!~"^Health check", !~"^Solr ping"'

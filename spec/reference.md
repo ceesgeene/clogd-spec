@@ -61,7 +61,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
 
 Every vector sets `profile` (`core`, `fields`, `patterns` or `spans`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, or give `message`, `template`, `fields` and `spans` (innermost first, each a `name` with optional `fields`) for records.
 
-A runner also checks, for every vector, that loading each exported form (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two forms. For a refused configuration, the forms are exported from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
+A runner also checks, for every vector, that loading each configuration export (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two configuration exports. For a refused configuration, the configuration exports are made from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
 
 ### Files, JSON and the schema
 
@@ -78,7 +78,7 @@ The schema is [`conformance/schema.json`](../conformance/schema.json) and the bu
 
 ## Examples
 
-### Compact form in a Kubernetes manifest
+### Single-variable configuration in a Kubernetes manifest
 
 Needs Fields and Patterns. A YAML literal block (`|`) keeps the line breaks for readability; sections still end with `;`.
 
@@ -113,7 +113,7 @@ Core only. `LOG_SENTRY` replaces the whole `sentry` result from `LOG`; groups de
     value: "error, @noise, runtime=warning"
 ```
 
-### Separate variables, no compact form
+### Separate variables only
 
 Needs Patterns (`LOG_EXCLUDE`).
 
@@ -147,12 +147,12 @@ LOG_FILE=off   # overlay
 
 - A directive that should start with a channel named like a level (`error`) needs that channel to have a level (`error=info`) or a default before it (`off, error`).
 - Inside quotes, `\"` is a quote and `\\` a backslash. A quoted regex that matches one literal backslash is written `"\\\\"`, or `"\x5c"`.
-- In the compact form only the first top-level `:` separates keys, so `stderr:foo:bar=info` works.
+- In a single-variable configuration only the first top-level `:` separates keys, so `stderr:foo:bar=info` works.
 - `|` inside `=~` is regex alternation; elsewhere it separates names or values. `|` in names is never a regex.
 - `~` at the start of an item is a pattern item for the whole sink; directly after a target it narrows that directive. `user, ~x` and `user~x` mean different things.
 - Includes are OR’d across directives: with `*: ~"a"; stderr: ~"b"`, `stderr` passes records that match `a` or `b`.
 - A bare pattern ends at `=`, so `user~a=b=warning` is not one pattern; quote it.
-- The `/regex` suffix runs to the end of the directive and is taken literally: it cannot contain `;` in the compact form, and a second `/` belongs to the regex.
+- The `/regex` suffix runs to the end of the directive and is taken literally: it cannot contain `;` in a single-variable configuration, and a second `/` belongs to the regex.
 - `{…}` tests only the record and `[{…}]` only spans, so a pasted `RUST_LOG` value behaves exactly as in Rust.
 - `my_crate[request]` is a span filter, as in `RUST_LOG`, not a glob.
 - Names from code (channels, spans, fields) are not Unicode-normalised: `é` as one code point and `e` followed by a combining accent are different names.
