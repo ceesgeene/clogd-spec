@@ -182,6 +182,8 @@ LOG='stderr:notice,@noise; sentry:error,runtime=warning; file:off,@audit'
 LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
 ```
 
+An active sink that the implementation does not provide is skipped with `W_UNKNOWN_SINK`. It is a warning, not an error: one environment is often shared by processes that do not all provide the same sinks.
+
 **Sources:** implementation overrides > environment > implementation defaults. Implementations MAY accept overrides and defaults from their own configuration (for example a settings file), using the same variable names without the prefix.
 
 Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity. A shared base section goes first, per-sink refinements after.
