@@ -52,7 +52,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: runtime, level: error,     expect: false }
 ```
 
-Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
+Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
 ### Files, JSON and the schema
 

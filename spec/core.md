@@ -198,12 +198,28 @@ A target may hold multiple names: `cron|queue=debug` sets the minimum level of b
 
 Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
 
+### Channel hierarchy
+
+Channels can form a hierarchy. An implementation MAY declare a separator: `.` for Python’s `logging` and Java’s loggers, `::` for Rust targets. With a separator, a rule for channel `a` also matches every channel that starts with `a` followed by the separator (`a.b`, `a.b.c`), but not `ab`. Without one, channels are flat and a rule matches its own channel only.
+
+- The separator is fixed by the implementation or integration and passed to the core configuration in code; it is not a variable. It is one or more characters, none of them whitespace, `"`, `*` or `?`; implementations MUST refuse any other separator.
+- A channel name that contains a character with syntax meaning, such as `/`, `~` or `,`, is written quoted, as any such name is. `.`, `::` and `:` need no quotes; `/`, as in Go import paths and OpenTelemetry scope names, does.
+- The hierarchy applies to channel names in rules and group members, quoted or not: with separator `/`, `"api/orders"` also covers `api/orders/refund`.
+- Globs match the whole channel text and never follow the hierarchy: `orders*` matches `orderservice` and `orders.payment.refund`, but `order?` does not match `orders.payment`; `order?*` does.
+- Only a name, the separator and at least one more character make a descendant. `a.`, `.a` and `a..b` are ordinary names.
+- Ancestors and globs rank by their literal prefix (see Rule selection): with `orders=debug, orders.pay*=error`, `orders.payment` logs from error.
+- Channel vetoes match names the same way: with separator `.`, `!orders` also drops `orders.payment` (see Vetoes).
+- An adapter MAY map the logger’s own separator to another one, such as `/` to `:`, so channel names need no quotes and globs work on them. The mapping is set in code, MUST be one-to-one (the new separator never occurs in the logger’s names), and applies to matching only: records keep their original channel name. Adapters that map SHOULD document it.
+- `mayAllow` MUST use the same matching as `allows`.
+
+With separator `.`, `warning, orders=debug, orders.legacy=error` logs `orders.payment` from debug, `orders.legacy.import` from error, and `orderservice` from warning. This is how `RUST_LOG` targets and Python and Java logger levels already behave.
+
 ### Rule selection
 
 The first criterion that separates two matching rules decides:
 
 1. Exact channel beats any other match.
-2. A glob with a longer literal prefix, the characters before the first `*` or `?`, beats one with a shorter; on a tie, more literal characters beat fewer (`*` and `?` don’t count). So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
+2. Among ancestors (with a hierarchy separator) and globs, a longer literal prefix beats a shorter: the characters before the first `*` or `?`, or an ancestor’s whole name. On a tie, more literal characters beat fewer (`*` and `?` don’t count), and then an ancestor beats a glob. So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
 3. Later definition beats earlier (after concatenation).
 
 In short: the most specific channel wins, then the later rule.
@@ -212,7 +228,7 @@ The default applies only when no rule matches. Post-filtering follows from rule 
 
 ### Vetoes
 
-A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a later rule can change it again; `!runtime` cannot be overridden. Names match as in rules: globs and quoted names. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
+A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a later rule can change it again; `!runtime` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
 
 - Several vetoes act as OR: any one drops the record.
 - Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`), and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
