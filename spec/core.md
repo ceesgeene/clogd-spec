@@ -55,6 +55,7 @@ Separators, from loosest to tightest binding:
 | `,` | items |  |
 | `=` | target from level | last top-level occurrence |
 | `\|` | multiple keys or names |  |
+| `..` | level range: min from max | inside a level: a lead, after `=`, a group default |
 
 Whitespace around every token is trimmed.
 
@@ -130,6 +131,8 @@ Implementations decide in two steps, so a logger can skip a record before doing 
 
 Levels are names on the OpenTelemetry SeverityNumber scale (1–24, higher is more severe). A record passes when its severity is at least the threshold. The canonical levels follow the syslog column of OpenTelemetry’s [example severity mappings](https://opentelemetry.io/docs/specs/otel/logs/data-model-appendix/) (Logs Data Model, Appendix B), so `critical` and `alert` sit in the ERROR band and `emergency`, with its alias `fatal`, starts the FATAL band. Adapters map native levels onto the scale. A record severity above 24 counts as 24 and one below 1 as 1, so `off` drops every record and no level falls outside a range by being too severe. Numeric levels are not part of the syntax.
 
+**Level ranges.** Wherever a directive takes a level (a lead, `target=level`, a group default) it MAY take a range `min..max` instead, both ends included: a record passes when its severity is at least `min` and below the next canonical level above `max`, so `info..warning` passes info, notice and the whole warning band (9–16). A single level keeps meaning “this and up”; `all..max` has no lower bound. The typical use splits stdout from stderr: `LOG_STDOUT=info..warning`, `LOG_STDERR=error`. Per channel, `info, app=debug..info` drops `app`’s warnings even though the default would pass them, because the most specific rule decides (see Rule selection); a range adds no weight there. `off` cannot be part of a range, and `max` MUST NOT be below `min`; both give `E_INVALID_LEVEL_RANGE` and the item is dropped. An unknown name in a range is `E_UNKNOWN_LEVEL`. `LOG_LEVEL` stays one level name.
+
 | Canonical name (aliases) | Severity |
 | --- | --- |
 | `all` | 1 |
@@ -148,7 +151,7 @@ Implementations MAY declare extra level names with a severity number (Java `fine
 
 | Form | Level |
 | --- | --- |
-| lead: a single bare word | Default for this directive; MUST be a known level name, else `E_UNKNOWN_LEVEL` and dropped |
+| lead: a single bare word | Default for this directive; MUST be a known level name or a level range, else `E_UNKNOWN_LEVEL` and dropped |
 | `target=level` | That level for each name |
 | bare `target` in a directive | `all` (Rust rule) |
 | bare member in a group | Group default, else outer group default, else `all` |
