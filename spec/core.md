@@ -170,6 +170,14 @@ An active sink that the implementation does not provide is skipped with `W_UNKNO
 
 Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity. A shared base section goes first, per-sink refinements after.
 
+**From a map, and back.** An implementation MAY take the variables from a map instead of the process environment (for example `builder().build(env)`), with the same names and rules. It SHOULD export the configuration back as variables in three configuration exports, each with prefix, from one export object (for example `config.exportEnv().effective()`). Loaded again with the same settings in code and the same defaults, each builds the same configuration:
+
+- `effective`: the variables that took effect, exactly as written. Names that were unset or never read do not.
+- `expanded`: one variable per thing, without `LOG` and `LOG_LEVEL`. `LOG_<SINK>` for every active sink and `LOG_GROUP_<NAME>` for every referenced group hold the list’s last lead followed by all its items in order; `LOG_SINKS` is written when `LOG` sections named the sinks; options and context stay as they are.
+- `compact`: the `expanded` configuration export with sink and group directives folded into `LOG` sections, except where a default exists for that variable, because the default would replace the section again on loading. `LOG_SINKS` goes when the sections name exactly the active sinks.
+
+These maps hold secrets as given; do not log them. Implementations SHOULD also offer each configuration export with the values of secret options masked (for example `exportEnv().redacted()`), for showing a configuration to people. Names follow each language’s casing (`export_env().effective()`, `ExportEnv().Effective()`); idiomatic aliases MAY be added.
+
 ## Semantics
 
 ### Two checks

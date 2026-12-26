@@ -56,6 +56,8 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
 
 Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
+A runner also checks, for every vector, that loading each configuration export (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two configuration exports. For a refused configuration, the configuration exports are made from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
+
 ### Files, JSON and the schema
 
 The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are published with each spec version. A runner reads a checkout of the repository. The vectors are written in YAML, one file per profile, and published as JSON. People edit the YAML, which keeps directives readable and allows comments. Runners read only the JSON, which every language parses the same way without a YAML library.

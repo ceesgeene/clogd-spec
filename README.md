@@ -57,8 +57,10 @@ Where the grammar and the text differ, `spec/grammar.ebnf` wins.
 
 Each vector sets environment variables, then checks the diagnostics, the active
 sinks, the effective directives and whether given records pass. An
-implementation conforms when it passes every vector. `conformance/schema.json`
-describes every key; every file in `conformance/vectors/` is a vector file.
+implementation conforms when it passes every vector. A runner also loads each
+configuration export (effective, expanded and compact) and checks that it
+gives the same result. `conformance/schema.json` describes every key;
+every file in `conformance/vectors/` is a vector file.
 
 ```yaml
 - name: level range splits stdout and stderr
