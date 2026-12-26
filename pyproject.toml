@@ -9,7 +9,7 @@ description = "The CLOGD (Compact Log Directives) conformance vectors, for imple
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 keywords = ["logging", "configuration", "environment", "clogd", "conformance", "test-vectors"]
 classifiers = [
     "Development Status :: 3 - Alpha",

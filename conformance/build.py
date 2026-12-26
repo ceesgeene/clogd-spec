@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# requires-python = ">=3.9"
+# requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6", "jsonschema>=4.18"]
 # ///
 """Writes conformance/vectors/*.json from conformance/vectors/*.yaml after a lint and a schema check.
