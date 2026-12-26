@@ -4,13 +4,14 @@ This chapter defines the variables, the grammar, how values resolve, and what le
 
 ## Variables
 
-All variables share a prefix. The default prefix is `LOG_`; implementations MAY make it configurable.
+All variables share a prefix. The default prefix is `LOG_`; implementations MAY make it configurable. In this spec the single variable is called `LOG`: the prefix without its trailing `_`.
 
 | Variable | Format | Example |
 | --- | --- | --- |
+| `LOG` | Single-variable configuration: sections `keys:directive` separated by `;` | `stderr: notice, @noise=warning; sentry: error; file: off, @audit` |
 | `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
-| `LOG_<SINK>` | Directive for one sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
+| `LOG_<SINK>` | Directive for one sink; replaces everything else for that sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 | `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
 
 Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
@@ -33,9 +34,11 @@ Separators, from loosest to tightest binding:
 
 | Separator | Splits | Where |
 | --- | --- | --- |
+| `;` | sections | `LOG` only; always required between sections |
+| `:` | keys from directive | first top-level occurrence in a section; required |
 | `,` | items |  |
 | `=` | target from level | last top-level occurrence |
-| `\|` | multiple names |  |
+| `\|` | multiple keys or names |  |
 
 Whitespace around every token is trimmed.
 
@@ -49,7 +52,7 @@ Whitespace around every token is trimmed.
 | Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
-| Directives | The lead rule applies per directive: each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
+| Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
 
 ### Glob matching
 
@@ -61,30 +64,39 @@ Implementations MUST implement these rules themselves rather than rely on a plat
 
 ## Resolution
 
-Each source replaces the previous one; nothing merges across sources.
+Each source replaces the previous one; nothing merges across sources. Within one `LOG` value, repeated sections for the same sink or group concatenate in order.
 
 **A sink’s directives**, in order:
 
 1. The base: `LOG_LEVEL` as an implicit first directive (a lone lead), else `warning`.
-2. `LOG_<SINK>` when set.
+2. `LOG_<SINK>` when set; otherwise every `LOG` section whose keys contain the sink or `*`, one directive each, in order.
 
-`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base.
+`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base. A directive for every sink, with rules, goes in a `*:` section of `LOG`.
 
 **A group’s directives** (the first source that exists):
 
 1. `LOG_GROUP_<NAME>`
-2. Implementation defaults
+2. Every `LOG` section whose keys contain `@name`, one directive each, in order
+3. Implementation defaults
 
 **Active sinks** are determined once, at configuration time:
 
 1. `LOG_SINKS`, when set.
-2. Otherwise implementation-defined (RECOMMENDED: `stderr`).
+2. Otherwise every sink named in a `LOG` section (`*` names none).
+3. Otherwise implementation-defined (RECOMMENDED: `stderr`).
 
-`LOG_SINKS` decides which sinks exist; `LOG_<SINK>` decides how each one filters. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
+`LOG_SINKS` decides which sinks exist; `LOG` sections and `LOG_<SINK>` decide how each one filters. When `LOG_SINKS` sets the active set, a `LOG` section does not add a sink. A section with an empty directive (`sentry:`) uses the base level. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
+
+```bash
+# Incident: Sentry quota exhausted. Leave LOG and LOG_SINKS alone (groups as defined above).
+LOG_SINKS=stderr,sentry,file
+LOG='stderr:notice,@noise; sentry:error,runtime=warning; file:off,@audit'
+LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
+```
 
 An active sink that the implementation does not provide is skipped with `W_UNKNOWN_SINK`. It is a warning, not an error: one environment is often shared by processes that do not all provide the same sinks.
 
-Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity.
+Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity. A shared base section goes first, per-sink refinements after.
 
 ## Semantics
 
@@ -148,5 +160,5 @@ The default applies only when no rule matches. Post-filtering follows from rule 
 
 - A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
 - When errors drop instead of refusing (Drop mode), an invalid item drops that item.
-- Unknown groups and recursive groups are skipped.
+- Invalid sections, unknown groups and recursive groups are skipped.
 - Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s and each group’s directives.

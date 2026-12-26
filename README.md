@@ -16,6 +16,13 @@ LOG_SENTRY='error'
 - stderr gets `info` and up, and `debug` and up for the `app` channel.
 - Sentry gets `error` and up.
 
+The same configuration fits in one variable, one section per sink:
+
+```bash
+LOG='stderr: info, app=debug;
+     sentry: error'
+```
+
 Levels are OpenTelemetry severity numbers.
 
 > **Status:** 0.1.0-draft. The syntax may still change.
