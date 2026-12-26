@@ -11,5 +11,7 @@
 /packages/php/SpecTest.php   export-ignore
 /packages/js                 export-ignore
 /packages/rust               export-ignore
+/packages/python             export-ignore
 /package.json                export-ignore
 /Cargo.toml                  export-ignore
+/pyproject.toml              export-ignore

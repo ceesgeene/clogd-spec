@@ -18,8 +18,8 @@
     "archive": {
         "exclude": [
             "/conformance/build.py", "/conformance/vectors/*.yaml", "/spec/*.md", "/.editorconfig", "/.gitignore", "/.gitattributes", "/.github", "/CHANGELOG.md",
-            "/packages/php/SpecTest.php", "/packages/js", "/packages/rust",
-            "/package.json", "/Cargo.toml"
+            "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python",
+            "/package.json", "/Cargo.toml", "/pyproject.toml"
         ]
     }
 }

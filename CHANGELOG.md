@@ -52,6 +52,6 @@ change the meaning of a value.
   `E_RESERVED_SINK` and `W_UNKNOWN_VARIABLE`.
 - Configuration exports: effective, expanded and compact. A runner checks that every
   configuration export loads back to the same configuration. Exports can mask secret options.
-- The vectors, the schema and the grammar are published as packages with one API: `clogd/spec` on Packagist, `@clogd/spec` on npm and the `clogd-spec` crate.
+- The vectors, the schema and the grammar are published as packages with one API: `clogd/spec` on Packagist, `@clogd/spec` on npm, the `clogd-spec` crate and the `clogd-spec` Python package.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
