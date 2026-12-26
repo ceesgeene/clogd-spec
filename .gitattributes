@@ -15,3 +15,6 @@
 /package.json                export-ignore
 /Cargo.toml                  export-ignore
 /pyproject.toml              export-ignore
+/go.mod                      export-ignore
+/spec.go                     export-ignore
+/spec_test.go                export-ignore

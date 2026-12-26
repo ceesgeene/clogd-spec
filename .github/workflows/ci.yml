@@ -116,3 +116,18 @@ jobs:
           python -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
           python -m unittest discover "$GITHUB_WORKSPACE/packages/python/tests"
+
+  go:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.21', 'stable']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+      - run: go vet ./...
+      - run: go test ./...
