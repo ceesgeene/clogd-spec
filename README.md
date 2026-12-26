@@ -127,6 +127,8 @@ as JSON, which every language parses the same way.
 A release sets the same version in `Cargo.toml`, `package.json`,
 `pyproject.toml` and `packages/java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
 take the version from the tag.
+The tag runs the release workflow: once CI passes, it publishes to npm, crates.io
+and PyPI. Packagist, the Go module proxy and JitPack pick up the tag themselves.
 
 ## License
 
