@@ -29,5 +29,6 @@ change the meaning of a value.
   chosen in code or deployment configuration. Vectors may set `on_error`.
 - Named groups: `LOG_GROUP_<NAME>` defines a group, `@name` uses it.
   `E_UNKNOWN_GROUP` and `E_RECURSIVE_GROUP`.
+- Multiple names: `a|b=level` is one rule for both. `E_EMPTY_NAME`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

@@ -10,6 +10,7 @@
   2. Separators, from loosest to tightest:
        ","  items
        "="  target → level      (last top-level occurrence)
+       "|"  multiple            (names)
   3. Sink, group and level names are ASCII (ascii-name), else
      E_INVALID_NAME. They are compared case-insensitively, with "-" and
      "_" the same: my-sink, my_sink and MY-SINK are one name. Channels
@@ -19,7 +20,7 @@
   Positional default:
 
   4. The lead of a directive is its first item. A lead that is a single
-     bare word (no "=", "@") is ALWAYS a default level,
+     bare word (no "=", "|", "@") is ALWAYS a default level,
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
   5. "Lead" applies per directive: each LOG_<SINK> and
@@ -76,7 +77,8 @@ default-level   = level ;
 level           = level-name ;
 item            = target , [ "=" , level ] ;            (* no level: "all" in a directive,
                                                            the group default in a group      *)
-target          = target-name ;
+target          = names ;
+names           = target-name , { "|" , target-name } ;
 target-name     = group-ref | channel ;
 group-ref       = "@" , ascii-name ;
 channel         = name-char , { name-char } ;           (* exact name, or glob with * ?      *)
@@ -114,7 +116,7 @@ ascii-name      = letter , { letter | digit } ,
 letter          = ? "A" to "Z" or "a" to "z" ? ;
 digit           = ? "0" to "9" ? ;
 
-name-char       = ? any character except , = ? ;
+name-char       = ? any character except , = | ? ;
 whitespace      = ? space or horizontal tab ? ;
                                                         (* whitespace may occur between any
                                                            two tokens and is ignored         *)

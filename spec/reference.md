@@ -18,6 +18,7 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | --- | --- | --- |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name | Item or variable dropped |
 | `E_INVALID_ITEM` | An empty target | Item dropped |
+| `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
 | `E_INVALID_NAME` | A sink, group or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink skipped; group reference dropped |
