@@ -20,7 +20,7 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | `LOG_<SINK>_EXCLUDE[_<NAME>]`, `_INCLUDE[_<NAME>]` | The same, for one sink | `LOG_SENTRY_INCLUDE_TIMEOUTS='(?i)timeout'` |
 | `LOG_<SINK>_<OPTION>` | Sink option; read only for options the sink declares, value implementation-defined | `LOG_STDERR_FORMAT=json` |
 
-Sinks are identifiers. Which sinks exist, which options each one declares, and what those options mean is implementation-defined; this spec only defines how option variables are named and read. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
+Sinks are identifiers. Which sinks exist, which options each one declares, and what those options mean is implementation-defined; this spec only defines how option variables are named and read. An implementation MAY provide a family of sinks by a pattern, such as `file_*`, so the environment can add sinks of one kind without a change in code; each active sink still has a name of its own, and a reserved word never becomes a sink. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
 
 A sink MAY declare an option secret, such as a DSN or a token. Implementations MUST NOT put the value of a secret option in diagnostics or in other output meant for people, such as a debug representation.
 
