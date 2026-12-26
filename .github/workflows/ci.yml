@@ -66,3 +66,18 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - run: phpunit --bootstrap packages/php/Spec.php packages/php/SpecTest.php
+
+  javascript:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', 'lts/*']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm pack --dry-run

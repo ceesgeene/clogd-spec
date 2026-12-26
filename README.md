@@ -45,8 +45,9 @@ clogd-spec/
 │   │   └── core.json     built from the YAML; what runners read
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
-├── packages/             php/: the language package
-├── composer.json         its manifest, which Composer needs at the root
+├── packages/             php/, js/: the language packages
+├── composer.json, package.json
+│                         their manifests, which the tools need at the root
 ├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
@@ -87,6 +88,7 @@ one as a dev-dependency and run every vector:
 | Language   | Install | Use |
 | ---------- | ------- | --- |
 | PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
+| JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
 
 ## Implementations
 
@@ -111,8 +113,8 @@ as JSON, which every language parses the same way.
    a JSON file is missing or out of date, or a vector breaks the schema.
 4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
 
-A release tags the repository (`v0.1.0`); Composer takes the version from the
-tag.
+A release sets the version in `package.json`, then tags it (`v0.1.0`); Composer
+takes the version from the tag.
 
 ## License
 
