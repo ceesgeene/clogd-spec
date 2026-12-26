@@ -23,5 +23,7 @@ change the meaning of a value.
   a record without a channel has the default channel, or the empty channel.
 - Two checks: `mayAllow(channel, level)` as early as the logger allows, `allows(record)` after;
   `mayAllow` never refuses what `allows` could pass.
+- Channel globs (`*`, `?`) and rule selection: an exact channel wins, then the glob with the
+  longest literal prefix, then the most literal characters, then the last rule. The empty channel is matched by `*`, never by a name.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

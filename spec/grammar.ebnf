@@ -74,7 +74,7 @@ default-level   = level ;
 level           = level-name ;
 item            = target , [ "=" , level ] ;            (* no level: "all"                   *)
 target          = channel ;
-channel         = name-char , { name-char } ;           (* exact name                        *)
+channel         = name-char , { name-char } ;           (* exact name, or glob with * ?      *)
 
 
 (* ── 3. Levels ───────────────────────────────────────────────────── *)

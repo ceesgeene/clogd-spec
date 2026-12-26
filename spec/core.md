@@ -22,7 +22,7 @@ Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapte
 - One name only, with no fallback list.
 - Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known when `mayAllow` runs, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
 - Implementations MAY let the application set a default channel in code, such as `app`. It applies only to a record without a channel and never replaces one. Like the attribute name, it is not a variable.
-- A record without a channel has the default channel, or the empty channel when none is set.
+- A record without a channel has the default channel, or the empty channel when none is set. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does.
 
 ## Grammar
 
@@ -49,6 +49,14 @@ Whitespace around every token is trimmed.
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each variable value. A sink has a list of directives, `LOG_LEVEL` and then its own; their parsed item lists are concatenated, never raw strings |
 
+### Glob matching
+
+Implementations MUST implement these rules themselves rather than rely on a platform `fnmatch`:
+
+- `*` matches any run of characters, including none.
+- `?` matches exactly one character.
+- `/` and `.` have no special meaning. Matching is anchored at both ends and case-sensitive.
+
 ## Resolution
 
 Each source replaces the previous one; nothing merges across sources.
@@ -69,7 +77,7 @@ Each source replaces the previous one; nothing merges across sources.
 
 An active sink that the implementation does not provide is skipped with `W_UNKNOWN_SINK`. It is a warning, not an error: one environment is often shared by processes that do not all provide the same sinks.
 
-Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins.
+Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity.
 
 ## Semantics
 
@@ -109,6 +117,18 @@ Implementations MAY declare extra level names with a severity number (Java `fine
 | bare `target` in a directive | `all` (Rust rule) |
 
 Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
+
+### Rule selection
+
+The first criterion that separates two matching rules decides:
+
+1. Exact channel beats any other match.
+2. A glob with a longer literal prefix, the characters before the first `*` or `?`, beats one with a shorter; on a tie, more literal characters beat fewer (`*` and `?` don’t count). So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
+3. Later definition beats earlier (after concatenation).
+
+In short: the most specific channel wins, then the later rule.
+
+The default applies only when no rule matches.
 
 ### Error handling
 

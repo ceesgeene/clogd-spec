@@ -72,6 +72,73 @@
     "diagnostics": []
   },
   {
+    "name": "exact beats glob, longer prefix beats shorter, later beats earlier",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, app*=error, app.c*=debug, app.cache=info, x=debug, x=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app.cache",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app.cache",
+        "level": "info",
+        "expect": true
+      },
+      {
+        "channel": "app.cron",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "app.x",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "app.x",
+        "level": "error",
+        "expect": true
+      },
+      {
+        "channel": "x",
+        "level": "warning",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "? matches one character",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, ap?=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "apps",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "ap",
+        "level": "debug",
+        "expect": false
+      }
+    ]
+  },
+  {
     "name": "level aliases, in any case",
     "profile": "core",
     "env": {
@@ -144,6 +211,84 @@
     "cases": [
       {
         "channel": "app",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "the empty channel matches * but no name",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, app=debug, *=info"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "",
+        "level": "info",
+        "expect": true
+      },
+      {
+        "channel": "",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "a longer literal prefix beats more literal characters",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, orders*=debug, *.payment=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "orders.payment",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "billing.payment",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "billing.payment",
+        "level": "error",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "on an equal prefix, more literal characters win",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, ord*=debug, ord*.pay*=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "orders.payment",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "orders.payment",
+        "level": "error",
+        "expect": true
+      },
+      {
+        "channel": "orders.refund",
         "level": "debug",
         "expect": true
       }
