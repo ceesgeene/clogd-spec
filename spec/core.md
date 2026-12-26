@@ -40,7 +40,7 @@ Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapte
 - One name only, with no fallback list.
 - Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known when `mayAllow` runs, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
 - Implementations MAY let the application set a default channel in code, such as `app`. It applies only to a record without a channel and never replaces one. Like the attribute name, it is not a variable.
-- A record without a channel has the default channel, or the empty channel when none is set. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does.
+- A record without a channel has the default channel, or the empty channel when none is set. The empty channel is a channel like any other: the lead applies to it and `*` matches it, but no name does, and it cannot be written as one (`""` is `E_INVALID_ITEM`).
 
 ## Grammar
 
@@ -51,13 +51,17 @@ Separators, from loosest to tightest binding:
 | Separator | Splits | Where |
 | --- | --- | --- |
 | `;` | sections | `LOG` only; always required between sections |
-| `:` | keys from directive | first top-level occurrence in a section; required |
+| `:` | keys from directive | first top-level occurrence in a section; required (see Colons) |
 | `,` | items |  |
 | `=` | target from level | last top-level occurrence |
 | `\|` | multiple keys or names |  |
 | `..` | level range: min from max | inside a level: a lead, after `=`, a group default |
 
-Whitespace around every token is trimmed.
+Inside `""` the outer separators don't count. Whitespace around every token is trimmed.
+
+**Colons.** In `LOG`, the first top-level `:` of a section ends its key, and every section MUST have one (`E_SECTION_NO_KEY`). Sink and group names cannot contain a `:`, so the key always ends there. Every later `:` is part of a name: `hyper::proto=debug` and `app:db=info` are channel rules, in `LOG` and in `LOG_<SINK>` alike. One exception catches a forgotten `;`: a top-level `:` followed by whitespace or by the end of an item is `E_MISSING_SEPARATOR`, as in `stderr: info, file: error`, and the item is dropped. A `:` inside quotes is never a separator.
+
+**Quoted channel names.** A channel name MAY be quoted, `"legacy/import, v2"=debug`, to hold any character, with the escapes of quoted text. A quoted name is an exact name, never a glob: `"a*"` matches only the channel `a*`. The quotes cover the whole name (`x"a"` is `E_INVALID_ITEM`), and `""` is `E_INVALID_ITEM`. A quoted first item is not a lead: `"app:db"` alone is a channel at all levels.
 
 ### Lexical rules
 
@@ -70,6 +74,34 @@ Whitespace around every token is trimmed.
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
+| Quoted text | `\"` is a quote and `\\` a backslash; any other backslash is kept as written |
+
+### Layout
+
+Values may span several lines, so the same syntax works in a file, a YAML literal block or a multi-line variable. Line breaks are only whitespace: joining a value onto one line keeps its meaning, as long as it has no comments.
+
+1. Sections are always separated by `;`. Empty sections and a trailing `;` are allowed.
+2. A line break counts as whitespace; indentation and line layout have no meaning.
+3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name with `#` is quoted (`"app#1"`). This keeps room for end-of-line comments in a later version.
+4. Empty items are ignored, so trailing commas are allowed.
+5. A forgotten comma or `;` is reported as `E_MISSING_SEPARATOR` (a line break inside a name, or a top-level `:` followed by whitespace inside a directive) instead of silently creating a channel such as `notice runtime`.
+
+```
+# Groups
+@audit: info, user, content, system;
+@noise: off, not found, access denied, cron;
+
+*: @noise;
+
+stderr:
+    notice,
+    # a ":" inside quotes is not a separator
+    "legacy:import"=debug,
+    ;
+
+sentry: error, runtime|plugin_*=warning;
+file: off, @audit;
+```
 
 ### Glob matching
 

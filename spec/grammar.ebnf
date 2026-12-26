@@ -5,11 +5,15 @@
 
   Lexical rules not expressed below:
 
-  1. Whitespace around every token and separator is ignored. Whitespace
-     inside a channel name is kept ("not found").
-  2. Separators, from loosest to tightest:
+  1. Whitespace, including line breaks, around every token and separator
+     is ignored. Whitespace inside a channel name is kept ("page not
+     found"); a line break there is not allowed (rule 10).
+  2. Separators only count at the top level of their context: inside
+     '" "' the outer separators are ordinary characters.
+     From loosest to tightest:
        ";"  sections            (LOG only)
-       ":"  keys → directive    (first top-level occurrence)
+       ":"  keys → directive    (first top-level occurrence; later
+                                 colons are name characters, rule 10)
        ","  items
        "="  target → level      (last top-level occurrence)
        "|"  multiple            (keys, names)
@@ -18,14 +22,16 @@
      "_" the same: my-sink, my_sink and MY-SINK are one name. Channels
      are UTF-8 and compared per code point, case-sensitive, without
      Unicode normalisation.
+  4. In quoted text, \" stands for a quote and \\ for a backslash; any
+     other backslash is kept as written.
 
   Positional default:
 
-  4. The lead of a directive is its first item. A lead that is a single
-     bare word (no "=", "|", "@") is ALWAYS a default level,
+  5. The lead of a directive is its first item. A lead that is a single
+     bare word (no "=", "|", "@", quotes) is ALWAYS a default level,
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
-  5. "Lead" applies per directive: each LOG section, each LOG_<SINK>,
+  6. "Lead" applies per directive: each LOG section, each LOG_<SINK>,
      LOG_GROUP_<NAME> value, each @name section. LOG_LEVEL is an
      implicit first directive of every sink: a lone lead.
      Implementations concatenate parsed item lists, never raw strings,
@@ -33,7 +39,7 @@
 
   Levels:
 
-  6. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
+  7. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
      higher = more severe); a record passes when its severity is at least
      the threshold. A level range min..max passes severities from min up to,
      not including, the next canonical level above max; "off" is not
@@ -46,16 +52,30 @@
 
   Context:
 
-  7. The context is an optional identifier fixed per process ("web",
+  8. The context is an optional identifier fixed per process ("web",
      "cli" or another), set by the integration or by LOG_CONTEXT, never
      inferred. When set, it selects LOG_SINKS_<CONTEXT>; it is not a field.
 
   Active sinks:
 
-  8. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
+  9. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
      else LOG_SINKS, else the sinks named in LOG sections, else implementation-defined. A section
      never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
      sink whose effective directive can pass no record MUST NOT be built.
+
+  Layout:
+
+ 10. Sections are always separated by ";". Line breaks are only
+     whitespace, so indentation and line layout have no meaning.
+     Blank lines and comment lines (section 5) are ignored like
+     whitespace. Anywhere else outside quotes "#" is reserved
+     (E_INVALID_ITEM): quote a name with "#". There are no end-of-line
+     comments yet. A line break inside a name or channel, or a top-level
+     ":" followed by whitespace or the end of an item (usually a missing
+     ";"), is E_MISSING_SEPARATOR. Any other ":" after a section's key is
+     part of a name: hyper::proto, app:db. A quoted channel name is an
+     exact name, never a glob; quotes cover the whole name, else
+     E_INVALID_ITEM.
 *)
 
 
@@ -110,7 +130,8 @@ item            = target , [ "=" , level ] ;            (* no level: "all" in a 
 target          = names ;
 names           = target-name , { "|" , target-name } ;
 target-name     = group-ref | channel ;
-channel         = name-char , { name-char } ;           (* exact name, or glob with * ?      *)
+channel         = name-char , { name-char }             (* exact name, or glob with * ?      *)
+                | quoted ;                              (* exact name, any characters        *)
 
 
 (* ── 4. Levels ───────────────────────────────────────────────────── *)
@@ -144,8 +165,18 @@ ascii-name      = letter , { letter | digit } ,
                                                            never last, never two in a row    *)
 letter          = ? "A" to "Z" or "a" to "z" ? ;
 digit           = ? "0" to "9" ? ;
+quoted          = '"' , { quoted-char | escape } , '"' ;
+escape          = "\" , ( '"' | "\" ) ;                 (* \" and \\; other backslashes are
+                                                           ordinary quoted-chars             *)
 
-name-char       = ? any character except ; , = | ? ;
-whitespace      = ? space or horizontal tab ? ;
-                                                        (* whitespace may occur between any
-                                                           two tokens and is ignored         *)
+name-char       = ? any character except ; , = | " # ? ;
+                                                        (* ":" before whitespace: rule 10    *)
+quoted-char     = ? any character except " and an escape ? ;
+line-break      = ? LF or CR LF ? ;
+whitespace      = ? space or horizontal tab ? | line-break ;
+blank-line      = { whitespace - line-break } , line-break ;
+comment-line    = { whitespace - line-break } , "#" , { comment-char } , line-break ;
+comment-char    = ? any character except LF and CR ? ;
+                                                        (* whitespace, blank-line and
+                                                           comment-line may occur between any
+                                                           two tokens and are ignored        *)

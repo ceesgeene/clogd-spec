@@ -37,5 +37,7 @@ change the meaning of a value.
   integration or `LOG_CONTEXT`. `LOG_SINKS_<CONTEXT>` sets the active sinks in that
   context. Vectors may set `context`.
 - Level ranges `min..max`, in a lead and after `=`. `E_INVALID_LEVEL_RANGE`.
+- Lexical rules and layout: quoted channel names, comment lines, line breaks as whitespace.
+  `E_UNBALANCED` and `E_MISSING_SEPARATOR`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
