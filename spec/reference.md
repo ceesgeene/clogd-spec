@@ -29,8 +29,10 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
 | `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
 | `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
+| `E_RESERVED_SINK` | A sink is named `sinks`, `context`, `level`, `group` or `clogd` | Sink skipped |
 | `E_INVALID_NAME` | A sink, group, context or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink or section skipped; group reference dropped; no context |
 | `W_UNKNOWN_SINK` | An active sink isn’t provided by the implementation | Sink skipped |
+| `W_UNKNOWN_VARIABLE` | Opt-in lint only: a variable under the prefix that nothing reads | Reported by the lint; never during normal configuration |
 
 ## Conformance
 

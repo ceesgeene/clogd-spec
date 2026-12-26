@@ -12,7 +12,7 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **In scope:** variable names, grammar, resolution, matching semantics, diagnostic codes and conformance tests.
 
-**Out of scope (implementation-defined):** which sinks exist, and how records are produced.
+**Out of scope (implementation-defined):** which sinks exist, the meaning of sink options, and how records are produced.
 
 **Channel:** the name of the logger a record comes from. Loggers call it a channel (Monolog), a logger name (Python, Java), a target (Rust’s `log` and `tracing`, by default the module path), a category (.NET) or a namespace (npm’s `debug`). For loggers without one, the adapter can expose an attribute as the channel, or give records a default channel (see Missing channels). A record without a channel has the default channel, or the empty channel when none is set. Some frameworks use “channel” for a log destination; in CLOGD that is a sink.
 

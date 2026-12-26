@@ -46,5 +46,9 @@ change the meaning of a value.
   Vectors may set `separator`.
   Ancestors and globs rank by their literal prefix; globs never follow the
   hierarchy; quoted names do. An adapter may map its logger's separator to another one.
+- Sink options, discovery of the variables under the prefix and an opt-in lint. Options can
+  be declared secret: their values never appear in diagnostics.
+  A family of sinks, such as `file_*`, lets the environment add sinks of one kind.
+  `E_RESERVED_SINK` and `W_UNKNOWN_VARIABLE`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

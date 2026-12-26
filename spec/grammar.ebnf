@@ -7,13 +7,13 @@
 
   1. Whitespace, including line breaks, around every token and separator
      is ignored. Whitespace inside a channel name is kept ("page not
-     found"); a line break there is not allowed (rule 12).
+     found"); a line break there is not allowed (rule 14).
   2. Separators only count at the top level of their context: inside
      '" "' the outer separators are ordinary characters.
      From loosest to tightest:
        ";"  sections            (LOG only)
        ":"  keys → directive    (first top-level occurrence; later
-                                 colons are name characters, rule 12)
+                                 colons are name characters, rule 14)
        ","  items
        "="  target → level      (last top-level occurrence)
        "|"  multiple            (keys, names)
@@ -60,22 +60,36 @@
      specificity. Vetoes are not allowed in group definitions
      (E_VETO_IN_GROUP).
 
+  Variable names:
+
+ 10. Variables are looked up by name, compared in uppercase: the fixed
+     names, LOG_<SINK> and the declared options of each active sink, and
+     LOG_GROUP_<NAME> of each referenced group. No other name is read;
+     reporting unread names as W_UNKNOWN_VARIABLE is an opt-in lint.
+     Sinks named sinks, context, level, group or clogd are rejected
+     (E_RESERVED_SINK).
+
   Context:
 
- 10. The context is an optional identifier fixed per process ("web",
+ 11. The context is an optional identifier fixed per process ("web",
      "cli" or another), set by the integration or by LOG_CONTEXT, never
      inferred. When set, it selects LOG_SINKS_<CONTEXT>; it is not a field.
 
+  Reserved names:
+
+ 12. Names under CLOGD_ are reserved for meta settings in a later
+     version; none are defined, and none are read.
+
   Active sinks:
 
- 11. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
+ 13. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
      else LOG_SINKS, else the sinks named in LOG sections, else implementation-defined. A section
      never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
      sink whose effective directive can pass no record MUST NOT be built.
 
   Layout:
 
- 12. Sections are always separated by ";". Line breaks are only
+ 14. Sections are always separated by ";". Line breaks are only
      whitespace, so indentation and line layout have no meaning.
      Blank lines and comment lines (section 5) are ignored like
      whitespace. Anywhere else outside quotes "#" is reserved
@@ -100,8 +114,10 @@ prefix          = ? "LOG_", unless configured ? ;
 rest            = "SINKS" , [ "_" , ident ]             (* SINKS, SINKS_CLI                  *)
                 | "CONTEXT" | "LEVEL"
                 | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
-                | sink-ident ;                          (* STDERR                            *)
+                | sink-ident , [ "_" , sink-suffix ] ;  (* STDERR, STDERR_FORMAT             *)
+sink-suffix     = option-ident ;                        (* an option                         *)
 sink-ident      = ident ;                               (* an active sink                    *)
+option-ident    = ident ;                               (* declared by the sink              *)
 ident           = ident-char , { ident-char | "_" } ;
 ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
@@ -182,7 +198,7 @@ escape          = "\" , ( '"' | "\" ) ;                 (* \" and \\; other back
                                                            ordinary quoted-chars             *)
 
 name-char       = ? any character except ; , = | " # ? ;
-                                                        (* ":" before whitespace: rule 12    *)
+                                                        (* ":" before whitespace: rule 14    *)
 quoted-char     = ? any character except " and an escape ? ;
 line-break      = ? LF or CR LF ? ;
 whitespace      = ? space or horizontal tab ? | line-break ;

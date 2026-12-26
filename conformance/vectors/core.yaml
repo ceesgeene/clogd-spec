@@ -453,6 +453,13 @@
   env:
     LOG: 'stderr|@noise: info'
   diagnostics: [E_SECTION_MIXED_KEYS]
+- name: a reserved word is not a sink
+  profile: core
+  on_error: drop
+  env:
+    LOG_SINKS: stderr,level
+  sinks: [stderr]
+  diagnostics: [E_RESERVED_SINK]
 - name: the context selects its sink list
   profile: core
   context: cli
