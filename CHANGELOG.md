@@ -15,5 +15,7 @@ change the meaning of a value.
   the level of every sink without one. Levels are OpenTelemetry severity numbers; a record
   outside 1–24 counts as the nearest end of the scale.
   Diagnostics `E_UNKNOWN_LEVEL`, `E_INVALID_NAME` and `W_UNKNOWN_SINK`.
+- Conformance vectors in `conformance/vectors/`, written in YAML and built to JSON, with
+  a JSON Schema. An implementation conforms when it passes every vector.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
