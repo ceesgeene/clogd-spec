@@ -9,12 +9,28 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | Variable | Format | Example |
 | --- | --- | --- |
 | `LOG` | Single-variable configuration: sections `keys:directive` separated by `;` | `stderr: notice, @noise=warning; sentry: error; file: off, @audit` |
+| `LOG_CONTEXT` | Sets the context (optional) | `worker` |
 | `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
+| `LOG_SINKS_<CONTEXT>` | Active sinks in one context; replaces `LOG_SINKS` there | `LOG_SINKS_CLI=stderr,sentry` |
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
 | `LOG_<SINK>` | Directive for one sink; replaces everything else for that sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 | `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
 
 Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
+
+### Context
+
+The context is an optional identifier for how the process runs, fixed for the life of the process. Implementations MUST NOT infer it themselves. An integration MAY set it from its framework, and `LOG_CONTEXT` overrides both. When neither sets it, the process has no context.
+
+| Context | Meaning | Set by, for example |
+| --- | --- | --- |
+| `web` | Handles requests | a framework integration for web requests; a server passing it at startup |
+| `cli` | Runs from a command line | a framework integration for console commands; a command-line entry point |
+
+- `web` and `cli` are canonical. Applications and integrations MAY use others (`worker`, `cron`, `test`).
+- `LOG_CONTEXT` sets the context and overrides an integration. Use it when the same image runs in several roles, such as a queue worker that should be treated as `worker`.
+- The context selects `LOG_SINKS_<CONTEXT>` (see Active sinks). It is not a field of the record: to keep a sink out of one context, leave it out of that context’s list, as in `LOG_SINKS_CLI=stderr`.
+- With no context, no `LOG_SINKS_<CONTEXT>` variable is used, and none causes a diagnostic: the same environment may be shared with processes that do set a context.
 
 ### Missing channels
 
@@ -48,7 +64,7 @@ Whitespace around every token is trimmed.
 | --- | --- |
 | Encoding | UTF-8; matching works on Unicode code points |
 | Channels | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
-| Sink, group and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
+| Sink, group, context and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
 | Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
@@ -81,11 +97,12 @@ Each source replaces the previous one; nothing merges across sources. Within one
 
 **Active sinks** are determined once, at configuration time:
 
-1. `LOG_SINKS`, when set.
-2. Otherwise every sink named in a `LOG` section (`*` names none).
-3. Otherwise implementation-defined (RECOMMENDED: `stderr`).
+1. `LOG_SINKS_<CONTEXT>` for the current context, when a context is set and that variable is set.
+2. Otherwise `LOG_SINKS`, when set.
+3. Otherwise every sink named in a `LOG` section (`*` names none).
+4. Otherwise implementation-defined (RECOMMENDED: `stderr`).
 
-`LOG_SINKS` decides which sinks exist; `LOG` sections and `LOG_<SINK>` decide how each one filters. When `LOG_SINKS` sets the active set, a `LOG` section does not add a sink. A section with an empty directive (`sentry:`) uses the base level. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
+`LOG_SINKS[_<CONTEXT>]` decides which sinks exist; `LOG` sections and `LOG_<SINK>` decide how each one filters. When `LOG_SINKS` sets the active set, a `LOG` section does not add a sink. A section with an empty directive (`sentry:`) uses the base level. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
 
 ```bash
 # Incident: Sentry quota exhausted. Leave LOG and LOG_SINKS alone (groups as defined above).

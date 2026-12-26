@@ -13,7 +13,7 @@
        ","  items
        "="  target → level      (last top-level occurrence)
        "|"  multiple            (keys, names)
-  3. Sink, group and level names are ASCII (ascii-name), else
+  3. Sink, group, context and level names are ASCII (ascii-name), else
      E_INVALID_NAME. They are compared case-insensitively, with "-" and
      "_" the same: my-sink, my_sink and MY-SINK are one name. Channels
      are UTF-8 and compared per code point, case-sensitive, without
@@ -40,12 +40,18 @@
      number; they MUST NOT redefine canonical names or aliases. Which
      level-names are valid is checked after parsing, not by this grammar.
 
+  Context:
+
+  7. The context is an optional identifier fixed per process ("web",
+     "cli" or another), set by the integration or by LOG_CONTEXT, never
+     inferred. When set, it selects LOG_SINKS_<CONTEXT>; it is not a field.
+
   Active sinks:
 
-  7. The active set is LOG_SINKS, else the sinks named in LOG sections,
-     else implementation-defined. A section never adds a sink when
-     LOG_SINKS sets it. A sink whose effective directive can pass no
-     record MUST NOT be built.
+  8. The active set is LOG_SINKS_<CONTEXT> (only when a context is set),
+     else LOG_SINKS, else the sinks named in LOG sections, else implementation-defined. A section
+     never adds a sink when LOG_SINKS or LOG_SINKS_<CONTEXT> sets it. A
+     sink whose effective directive can pass no record MUST NOT be built.
 *)
 
 
@@ -57,8 +63,8 @@ log-name        = ? the prefix without its trailing "_" ? ;
                                                         (* LOG                               *)
 prefix          = ? "LOG_", unless configured ? ;
 
-rest            = "SINKS"                               (* SINKS                             *)
-                | "LEVEL"
+rest            = "SINKS" , [ "_" , ident ]             (* SINKS, SINKS_CLI                  *)
+                | "CONTEXT" | "LEVEL"
                 | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
                 | sink-ident ;                          (* STDERR                            *)
 sink-ident      = ident ;                               (* an active sink                    *)
@@ -72,8 +78,9 @@ log-value       = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections a
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
 sink-list-value = [ ascii-name , { "," , ascii-name } ] ;
-                                                        (* LOG_SINKS: the set of active
-                                                           sinks                             *)
+                                                        (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
+                                                           the set of active sinks           *)
+context-value   = ascii-name ;                          (* LOG_CONTEXT                       *)
 
 
 (* ── 2. Sections (LOG) ───────────────────────────────────────────── *)
