@@ -8,7 +8,8 @@ Diagnostics carry a stable code, the variable and the offending text. Messages a
 
 | Code | Raised when | Effect |
 | --- | --- | --- |
-| `E_UNKNOWN_LEVEL` | `LOG_<SINK>` or `LOG_LEVEL` is not a known level name | Variable dropped |
+| `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name | Item or variable dropped |
+| `E_INVALID_ITEM` | An empty target | Item dropped |
 | `E_INVALID_NAME` | A sink or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink skipped |
 | `W_UNKNOWN_SINK` | An active sink isn’t provided by the implementation | Sink skipped |
 
@@ -32,7 +33,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: x, level: error,   expect: true }
 ```
 
-Every vector sets `profile` (`core` for now). A vector MAY list `sinks` to check the active set, `diagnostics` to check what is reported, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
+Every vector sets `profile` (`core` for now). A vector MAY list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
 ### Files, JSON and the schema
 

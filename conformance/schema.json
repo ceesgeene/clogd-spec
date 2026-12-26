@@ -16,9 +16,10 @@
         "sinks": { "type": "array", "items": { "type": "string" } },
         "sink": { "type": "string" },
         "diagnostics": { "type": "array", "items": { "type": "string", "pattern": "^[EW]_[A-Z_]+$" } },
+        "effective": { "type": "string" },
         "cases": { "type": "array", "items": { "$ref": "#/$defs/case" }, "minItems": 1 }
       },
-      "dependentRequired": { "cases": ["sink"] }
+      "dependentRequired": { "cases": ["sink"], "effective": ["sink"] }
     },
     "profile": { "enum": ["core"] },
     "case": {
