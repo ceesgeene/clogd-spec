@@ -10,22 +10,23 @@
   2. Separators, from loosest to tightest:
        ","  items
        "="  target → level      (last top-level occurrence)
-  3. Sink and level names are ASCII (ascii-name), else E_INVALID_NAME.
-     They are compared case-insensitively, with "-" and "_" the same:
-     my-sink, my_sink and MY-SINK are one name. Channels are UTF-8 and
-     compared per code point, case-sensitive, without Unicode
-     normalisation.
+  3. Sink, group and level names are ASCII (ascii-name), else
+     E_INVALID_NAME. They are compared case-insensitively, with "-" and
+     "_" the same: my-sink, my_sink and MY-SINK are one name. Channels
+     are UTF-8 and compared per code point, case-sensitive, without
+     Unicode normalisation.
 
   Positional default:
 
   4. The lead of a directive is its first item. A lead that is a single
-     bare word (no "=") is ALWAYS a default level,
+     bare word (no "=", "@") is ALWAYS a default level,
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
-  5. "Lead" applies per directive: each LOG_<SINK> value. LOG_LEVEL
-     is an implicit first directive of every sink: a lone lead.
-     Implementations concatenate parsed item lists, never raw strings,
-     so every directive can set its own default; the last one wins.
+  5. "Lead" applies per directive: each LOG_<SINK> and
+     LOG_GROUP_<NAME> value. LOG_LEVEL is an implicit first directive of
+     every sink: a lone lead. Implementations concatenate parsed item
+     lists, never raw strings, so every directive can set its own
+     default; the last one wins.
 
   Levels:
 
@@ -50,6 +51,7 @@ prefix          = ? "LOG_", unless configured ? ;
 
 rest            = "SINKS"                               (* SINKS                             *)
                 | "LEVEL"
+                | "GROUP_" , ident                      (* GROUP_AUDIT                       *)
                 | sink-ident ;                          (* STDERR                            *)
 sink-ident      = ident ;                               (* an active sink                    *)
 ident           = ident-char , { ident-char | "_" } ;
@@ -58,7 +60,7 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 (* ── 1. Variable values ──────────────────────────────────────────── *)
 
-directive-value = directive ;                           (* LOG_<SINK>                        *)
+directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
 level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
 sink-list-value = [ ascii-name , { "," , ascii-name } ] ;
                                                         (* LOG_SINKS: the set of active
@@ -72,8 +74,11 @@ lead            = default-level                         (* single bare word: alw
                 | item ;
 default-level   = level ;
 level           = level-name ;
-item            = target , [ "=" , level ] ;            (* no level: "all"                   *)
-target          = channel ;
+item            = target , [ "=" , level ] ;            (* no level: "all" in a directive,
+                                                           the group default in a group      *)
+target          = target-name ;
+target-name     = group-ref | channel ;
+group-ref       = "@" , ascii-name ;
 channel         = name-char , { name-char } ;           (* exact name, or glob with * ?      *)
 
 

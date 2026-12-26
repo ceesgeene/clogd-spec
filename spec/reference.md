@@ -18,7 +18,9 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | --- | --- | --- |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name | Item or variable dropped |
 | `E_INVALID_ITEM` | An empty target | Item dropped |
-| `E_INVALID_NAME` | A sink or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink skipped |
+| `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
+| `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
+| `E_INVALID_NAME` | A sink, group or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink skipped; group reference dropped |
 | `W_UNKNOWN_SINK` | An active sink isn’t provided by the implementation | Sink skipped |
 
 ## Conformance
@@ -28,17 +30,17 @@ An implementation conforms when it passes the shared test vectors for the spec v
 The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML file per profile with the built JSON next to it. A vector looks like this:
 
 ```yaml
-- name: LOG_LEVEL is the base of every sink
+- name: group levels with post-filter
   profile: core
   env:
-    LOG_LEVEL: "error"
-    LOG_SINKS: "stderr,file"
-    LOG_FILE: "debug"
-  sink: stderr
-  diagnostics: []
+    LOG_SINKS: "file"
+    LOG_GROUP_AUDIT: "info, user, content=notice"
+    LOG_FILE: "off, @audit, content=off"
+  sink: file
   cases:
-    - { channel: x, level: warning, expect: false }
-    - { channel: x, level: error,   expect: true }
+    - { channel: user,    level: info,      expect: true }
+    - { channel: content, level: emergency, expect: false }
+    - { channel: runtime, level: error,     expect: false }
 ```
 
 Every vector sets `profile` (`core` for now). A vector MAY also set `on_error` (`throw` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).

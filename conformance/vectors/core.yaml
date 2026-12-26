@@ -1,5 +1,22 @@
 # yaml-language-server: $schema=../schema.json
 
+- name: group levels with post-filter
+  profile: core
+  env:
+    LOG_SINKS: file
+    LOG_GROUP_AUDIT: info, user, content=notice
+    LOG_FILE: off, @audit, content=off
+  sink: file
+  cases:
+  - channel: user
+    level: info
+    expect: true
+  - channel: content
+    level: emergency
+    expect: false
+  - channel: runtime
+    level: error
+    expect: false
 - name: lead is a level, later bare words are channels
   profile: core
   env:
@@ -12,6 +29,33 @@
   - channel: runtime
     level: error
     expect: false
+- name: diagnostics
+  profile: core
+  on_error: drop
+  env:
+    LOG_STDERR: warnig, cron=loud, @missing=info
+  sink: stderr
+  diagnostics:
+  - E_UNKNOWN_LEVEL
+  - E_UNKNOWN_LEVEL
+  - E_UNKNOWN_GROUP
+  effective: warnig, cron=loud, @missing=info
+- name: dash and underscore are the same in names
+  profile: core
+  env:
+    LOG_SINKS: My-Sink
+    LOG_MY_SINK: warning, @noisy-db
+    LOG_GROUP_NOISY_DB: db=error
+  sinks:
+  - my_sink
+  sink: my-sink
+  cases:
+  - channel: db
+    level: warning
+    expect: false
+  - channel: db
+    level: error
+    expect: true
 - name: non-ASCII sink name
   profile: core
   on_error: drop
@@ -31,6 +75,19 @@
   diagnostics:
   - E_INVALID_NAME
   - E_INVALID_NAME
+- name: a recursive group
+  profile: core
+  on_error: drop
+  env:
+    LOG_GROUP_A: info, x, @b
+    LOG_GROUP_B: info, y, @a
+    LOG_STDERR: warning, @a
+  sink: stderr
+  diagnostics: [E_RECURSIVE_GROUP]
+  cases:
+  - {channel: x, level: info, expect: true}
+  - {channel: y, level: info, expect: true}
+  - {channel: z, level: info, expect: false}
 - name: LOG_LEVEL is the base of every sink
   profile: core
   env:

@@ -2,7 +2,7 @@
 
 ## Overview
 
-CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink a directive that sets levels per channel. Directives support glob channels. See [Background](#background) for the motivation, prior art and related standards.
+CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink a directive that sets levels per channel. Directives support named groups and glob channels. See [Background](#background) for the motivation, prior art and related standards.
 
 **Version:** 0.1.0-draft. Implementations declare the spec version they implement.
 
@@ -24,11 +24,11 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **Prior art, and the gap.** Conventions exist, but only for levels and only within one ecosystem: the common `LOG_LEVEL`, Rust’s `RUST_LOG` (env\_logger and tracing’s `EnvFilter`), and npm’s `DEBUG=app:*`. Syslog’s selectors (`mail.err /var/log/mail.err`) are one of the oldest forms of log routing, but they belong to the system daemon and its fixed facilities. There is no cross-language convention for routing one application’s records to several sinks, with levels and filters per channel. CLOGD fills that gap.
 
-**A small problem, but a tricky one.** Choosing which records reach which sink is not a large problem area, and CLOGD keeps it that way. It is tricky enough to deserve a standard, though: defaults, environment and overrides must combine predictably; several sinks must not interfere; a typo must produce a diagnostic, not silence. Every library that solves this alone solves it slightly differently, and on a platform with services in several languages those differences show. A small standard with shared conformance vectors settles the rules once.
+**A small problem, but a tricky one.** Choosing which records reach which sink is not a large problem area, and CLOGD keeps it that way. It is tricky enough to deserve a standard, though: defaults, environment and overrides must combine predictably; several sinks and groups must not interfere; a typo must produce a diagnostic, not silence. Every library that solves this alone solves it slightly differently, and on a platform with services in several languages those differences show. A small standard with shared conformance vectors settles the rules once.
 
 **Why environment variables.** They need no file to ship, mount or template, and every platform sets them: container orchestrators, process managers, CI pipelines, hosting panels. One build runs in every stage, and changing what a stage logs takes a restart, not a release. A single command can override them for one run (`LOG_STDERR=debug ./console import`), which makes them easy for debugging. They also read the same in every language, so operators learn one syntax for the whole platform.
 
-**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` mean the same. CLOGD adds sinks and glob channels.
+**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` mean the same. CLOGD adds sinks, named groups and glob channels.
 
 **The twelve-factor app.** [Factor III](https://12factor.net/config) keeps configuration in the environment, so one build runs in every stage and only the variables change; CLOGD is configuration of that kind. [Factor XI](https://12factor.net/logs) treats logs as event streams: the application writes to stdout and the platform routes them. CLOGD fits that model too. With stdout as the only sink, it still sets levels per channel and filters at the source, which means less noise and lower ingest cost. Some sinks are in-process by nature, such as an error tracker’s SDK or an audit table; for those, CLOGD keeps the routing in the environment instead of in code.
 
