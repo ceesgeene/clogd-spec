@@ -438,6 +438,82 @@
     ]
   },
   {
+    "name": "errors refuse the configuration",
+    "profile": "core",
+    "env": {
+      "LOG_SINKS": "stderr,file",
+      "LOG_STDERR": "info, !app=debug",
+      "LOG_FILE": "warnig"
+    },
+    "diagnostics": [
+      "E_INVALID_ITEM",
+      "E_UNKNOWN_LEVEL"
+    ]
+  },
+  {
+    "name": "under block, an invalid veto stops its sink",
+    "profile": "core",
+    "on_error": "block",
+    "env": {
+      "LOG_SINKS": "stderr,file",
+      "LOG_STDERR": "info, !app=debug",
+      "LOG_FILE": "info"
+    },
+    "sinks": [
+      "file"
+    ],
+    "diagnostics": [
+      "E_INVALID_ITEM"
+    ]
+  },
+  {
+    "name": "under drop, an invalid veto is dropped",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_SINKS": "stderr,file",
+      "LOG_STDERR": "info, !app=debug",
+      "LOG_FILE": "info"
+    },
+    "sinks": [
+      "stderr",
+      "file"
+    ],
+    "sink": "stderr",
+    "diagnostics": [
+      "E_INVALID_ITEM"
+    ],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "under block, other errors are dropped",
+    "profile": "core",
+    "on_error": "block",
+    "env": {
+      "LOG_STDERR": "info, cron=loud"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNKNOWN_LEVEL"
+    ],
+    "cases": [
+      {
+        "channel": "cron",
+        "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
     "name": "fatal is an alias of emergency",
     "profile": "core",
     "env": {
@@ -474,6 +550,82 @@
     ]
   },
   {
+    "name": "channel vetoes",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "debug, app=error, !runtime|\"legacy/import\", !cron*"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "runtime",
+        "level": "emergency",
+        "expect": false
+      },
+      {
+        "channel": "legacy/import",
+        "level": "error",
+        "expect": false
+      },
+      {
+        "channel": "cron.daily",
+        "level": "error",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "error",
+        "expect": true
+      },
+      {
+        "channel": "mail",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "a veto names channels, not groups",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_GROUP_NOISE": "cron",
+      "LOG_STDERR": "info, !@noise"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_INVALID_ITEM"
+    ],
+    "cases": [
+      {
+        "channel": "cron",
+        "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "a veto in a group definition",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_GROUP_NOISE": "info, cron, !runtime",
+      "LOG_STDERR": "info, @noise"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_VETO_IN_GROUP"
+    ],
+    "cases": [
+      {
+        "channel": "runtime",
+        "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
     "name": "unbalanced brackets or quotes",
     "profile": "core",
     "on_error": "drop",
@@ -506,6 +658,25 @@
       {
         "channel": "b",
         "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "an empty name in a veto drops the veto",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_STDERR": "info, !runtime|"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_EMPTY_NAME"
+    ],
+    "cases": [
+      {
+        "channel": "runtime",
+        "level": "info",
         "expect": true
       }
     ]
@@ -690,6 +861,28 @@
       {
         "channel": "x",
         "level": "info",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "LOG_<SINK> replaces its LOG section, vetoes included",
+    "profile": "core",
+    "env": {
+      "LOG": "stderr: debug, !runtime",
+      "LOG_STDERR": "info"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "runtime",
+        "level": "info",
+        "expect": true
+      },
+      {
+        "channel": "x",
+        "level": "debug",
         "expect": false
       }
     ]

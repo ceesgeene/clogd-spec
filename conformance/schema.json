@@ -14,7 +14,7 @@
         "profile": { "$ref": "#/$defs/profile" },
         "env": { "type": "object", "additionalProperties": { "type": "string" } },
         "context": { "type": "string" },
-        "on_error": { "enum": ["throw", "drop"], "description": "what errors do; throw when absent" },
+        "on_error": { "enum": ["throw", "block", "drop"], "description": "what errors do; throw when absent" },
         "sinks": { "type": "array", "items": { "type": "string" } },
         "sink": { "type": "string" },
         "diagnostics": { "type": "array", "items": { "type": "string", "pattern": "^[EW]_[A-Z_]+$" } },

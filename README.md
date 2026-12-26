@@ -9,18 +9,18 @@ sets levels per channel.
 ```bash
 LOG_SINKS=stderr,sentry
 LOG_STDERR='info, app=debug'
-LOG_SENTRY='error'
+LOG_SENTRY='error, !runtime'
 ```
 
 - `LOG_SINKS` turns on two sinks.
 - stderr gets `info` and up, and `debug` and up for the `app` channel.
-- Sentry gets `error` and up.
+- Sentry gets `error` and up, except from the `runtime` channel.
 
 The same configuration fits in one variable, one section per sink:
 
 ```bash
 LOG='stderr: info, app=debug;
-     sentry: error'
+     sentry: error, !runtime'
 ```
 
 Levels are OpenTelemetry severity numbers.
