@@ -45,8 +45,8 @@ clogd-spec/
 │   │   └── core.json     built from the YAML; what runners read
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
-├── packages/             php/, js/: the language packages
-├── composer.json, package.json
+├── packages/             php/, js/, rust/: the language packages
+├── composer.json, package.json, Cargo.toml
 │                         their manifests, which the tools need at the root
 ├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
@@ -89,6 +89,13 @@ one as a dev-dependency and run every vector:
 | ---------- | ------- | --- |
 | PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
 | JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
+| Rust       | `clogd-spec = "0.1"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
+
+```rust
+for (file, json) in clogd_spec::vectors() {
+    // run every vector in `json`
+}
+```
 
 ## Implementations
 
@@ -113,8 +120,8 @@ as JSON, which every language parses the same way.
    a JSON file is missing or out of date, or a vector breaks the schema.
 4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
 
-A release sets the version in `package.json`, then tags it (`v0.1.0`); Composer
-takes the version from the tag.
+A release sets the same version in `Cargo.toml` and `package.json`, then tags
+it (`v0.1.0`); Composer takes the version from the tag.
 
 ## License
 

@@ -60,7 +60,7 @@ A runner also checks, for every vector, that loading each configuration export (
 
 ### Files, JSON and the schema
 
-The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are published with each spec version as packages that hold only the JSON files, the schema and the grammar: `clogd/spec` on Packagist and `@clogd/spec` on npm. Each has the same API: the list of vector files, the vector files as JSON text in name order, the schema and the grammar. A runner pins one of them, or reads a checkout of the repository. The vectors are written in YAML, one file per profile, and published as JSON. People edit the YAML, which keeps directives readable and allows comments. Runners read only the JSON, which every language parses the same way without a YAML library.
+The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are published with each spec version as packages that hold only the JSON files, the schema and the grammar: `clogd/spec` on Packagist, `@clogd/spec` on npm and the `clogd-spec` crate. Each has the same API: the list of vector files, the vector files as JSON text in name order, the schema and the grammar. A runner pins one of them, or reads a checkout of the repository. The vectors are written in YAML, one file per profile, and published as JSON. People edit the YAML, which keeps directives readable and allows comments. Runners read only the JSON, which every language parses the same way without a YAML library.
 
 The [README](../README.md#this-repository) shows the repository layout.
 
