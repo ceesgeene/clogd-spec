@@ -6,6 +6,14 @@ Diagnostics and conformance vectors.
 
 Diagnostics carry a stable code, the variable and the offending text. Messages are implementation-defined; codes are normative.
 
+### What errors do
+
+A configuration with an error (an `E_` diagnostic) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer another mode, chosen in code or deployment configuration and never by a variable under the prefix:
+
+- **Drop:** what is invalid is dropped with its diagnostic, and every sink is built.
+
+Refusing suits a configuration read at startup: a refused configuration stops a rollout, and running processes keep the configuration they have. Where the configuration is read per request without a health check, Drop keeps one typo from failing every request. In every mode, a refused configuration and a sink that is not built MUST be reported somewhere that does not depend on the logging being configured, such as standard error.
+
 | Code | Raised when | Effect |
 | --- | --- | --- |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name | Item or variable dropped |
@@ -33,7 +41,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: x, level: error,   expect: true }
 ```
 
-Every vector sets `profile` (`core` for now). A vector MAY list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
+Every vector sets `profile` (`core` for now). A vector MAY also set `on_error` (`throw` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
 ### Files, JSON and the schema
 

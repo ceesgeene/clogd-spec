@@ -20,6 +20,35 @@
     ]
   },
   {
+    "name": "non-ASCII sink name",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_SINKS": "stderr,für"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "diagnostics": [
+      "E_INVALID_NAME"
+    ]
+  },
+  {
+    "name": "separators only between letters and digits",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_SINKS": "stderr,audit-,audit--db"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "diagnostics": [
+      "E_INVALID_NAME",
+      "E_INVALID_NAME"
+    ]
+  },
+  {
     "name": "LOG_LEVEL is the base of every sink",
     "profile": "core",
     "env": {
@@ -57,6 +86,30 @@
         "channel": "x",
         "level": "debug",
         "expect": true
+      }
+    ]
+  },
+  {
+    "name": "an invalid LOG_LEVEL is ignored",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_LEVEL": "loud"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNKNOWN_LEVEL"
+    ],
+    "cases": [
+      {
+        "channel": "x",
+        "level": "warning",
+        "expect": true
+      },
+      {
+        "channel": "x",
+        "level": "info",
+        "expect": false
       }
     ]
   },
