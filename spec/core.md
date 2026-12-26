@@ -22,6 +22,8 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 
 Sinks are identifiers. Which sinks exist, which options each one declares, and what those options mean is implementation-defined; this spec only defines how option variables are named and read. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
 
+A sink MAY declare an option secret, such as a DSN or a token. Implementations MUST NOT put the value of a secret option in diagnostics or in other output meant for people, such as a debug representation.
+
 ### Variable discovery
 
 Implementations MUST read the configuration once, at configuration time, by looking up names, not by interpreting every variable under the prefix. Names are compared in uppercase. Implementation defaults and overrides go through the same steps as a map; precedence (overrides > environment > defaults) is applied per name.
@@ -195,7 +197,7 @@ Concatenation works as layering: implementations join the parsed item lists of e
 - `expanded`: one variable per thing, without `LOG` and `LOG_LEVEL`. `LOG_<SINK>` for every active sink and `LOG_GROUP_<NAME>` for every referenced group hold the list’s last lead followed by all its items in order (a `/regex` suffix becomes `~"regex"`); `LOG_SINKS` is written when `LOG` sections named the sinks; options, patterns and context stay as they are.
 - `compact`: the `expanded` configuration export with sink and group directives folded into `LOG` sections, except where a default exists for that variable, because the default would replace the section again on loading. `LOG_SINKS` goes when the sections name exactly the active sinks.
 
-These maps hold secrets as given; do not log them. Names follow each language’s casing (`export_env().effective()`, `ExportEnv().Effective()`); idiomatic aliases MAY be added.
+These maps hold secrets as given; do not log them. Implementations SHOULD also offer each configuration export with the values of secret options masked (for example `exportEnv().redacted()`), for showing a configuration to people. Names follow each language’s casing (`export_env().effective()`, `ExportEnv().Effective()`); idiomatic aliases MAY be added.
 
 ## Semantics
 
