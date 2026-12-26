@@ -16,13 +16,26 @@ concurrency:
 
 jobs:
   vectors:
-    name: Vectors
+    name: Vectors and dist archive
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - name: The JSON matches the YAML, the lint and the schema
         run: uv run conformance/build.py --check
+      - name: The dist archive holds only what Packagist should serve
+        run: |
+          git archive HEAD | tar -t | grep -v '/$' | sort > actual.txt
+          sort > expected.txt <<'EOF'
+          LICENSE
+          README.md
+          composer.json
+          conformance/schema.json
+          conformance/vectors/core.json
+          packages/php/Spec.php
+          spec/grammar.ebnf
+          EOF
+          diff -u expected.txt actual.txt
 
   text:
     name: Text
@@ -36,3 +49,20 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           args: --offline --include-fragments --no-progress './**/*.md'
+
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', 'latest']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer, phpunit
+          coverage: none
+      - run: composer validate --strict
+      - run: phpunit --bootstrap packages/php/Spec.php packages/php/SpecTest.php
