@@ -1,0 +1,83 @@
+(*
+  CLOGD — Compact Log Directives
+  Grammar, version 0.1.0-draft
+  Notation: ISO/IEC 14977 EBNF.
+
+  Lexical rules not expressed below:
+
+  1. Whitespace around every token and separator is ignored.
+  2. Sink and level names are ASCII (ascii-name), else E_INVALID_NAME.
+     They are compared case-insensitively, with "-" and "_" the same:
+     my-sink, my_sink and MY-SINK are one name.
+
+  Levels:
+
+  3. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
+     higher = more severe); a record passes when its severity is at least
+     the threshold. The canonical names below are valid everywhere.
+     Implementations MAY declare additional level names with a severity
+     number; they MUST NOT redefine canonical names or aliases. Which
+     level-names are valid is checked after parsing, not by this grammar.
+
+  Active sinks:
+
+  4. The active set is LOG_SINKS, else implementation-defined. A sink
+     whose level is off MUST NOT be built.
+*)
+
+
+(* ── 0. Variable names ───────────────────────────────────────────── *)
+
+variable-name   = prefix , rest ;
+prefix          = ? "LOG_", unless configured ? ;
+
+rest            = "SINKS"                               (* SINKS                             *)
+                | "LEVEL"
+                | sink-ident ;                          (* STDERR                            *)
+sink-ident      = ident ;                               (* an active sink                    *)
+ident           = ident-char , { ident-char | "_" } ;
+ident-char      = ? "A" to "Z" or "0" to "9" ? ;
+
+
+(* ── 1. Variable values ──────────────────────────────────────────── *)
+
+directive-value = level-name ;                          (* LOG_<SINK>: one level             *)
+level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
+sink-list-value = [ ascii-name , { "," , ascii-name } ] ;
+                                                        (* LOG_SINKS: the set of active
+                                                           sinks                             *)
+
+
+(* ── 2. Levels ───────────────────────────────────────────────────── *)
+
+level-name      = ascii-name ;                          (* canonical-level, or a name the
+                                                           implementation declares           *)
+
+canonical-level =                                       (* severity on the OTel scale:       *)
+                  "off" | "none"                        (*   above every level               *)
+                | "all"                                 (*    1                              *)
+                | "trace"                               (*    1                              *)
+                | "debug"                               (*    5                              *)
+                | "info"                                (*    9                              *)
+                | "notice"                              (*   10                              *)
+                | "warning" | "warn"                    (*   13                              *)
+                | "error" | "err"                       (*   17                              *)
+                | "critical" | "crit"                   (*   18                              *)
+                | "alert"                               (*   19                              *)
+                | "emergency" | "emerg" | "fatal" ;     (*   21                              *)
+                                                        (* the syslog column of OTel's example
+                                                           mappings, Logs Data Model,
+                                                           Appendix B                        *)
+
+
+(* ── 3. Lexical ──────────────────────────────────────────────────── *)
+
+ascii-name      = letter , { letter | digit } ,
+                  { ( "_" | "-" ) , ( letter | digit ) , { letter | digit } } ;
+                                                        (* "-" and "_" are the same; no case;
+                                                           never last, never two in a row    *)
+letter          = ? "A" to "Z" or "a" to "z" ? ;
+digit           = ? "0" to "9" ? ;
+whitespace      = ? space or horizontal tab ? ;
+                                                        (* whitespace may occur between any
+                                                           two tokens and is ignored         *)

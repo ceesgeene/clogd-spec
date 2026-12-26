@@ -1,0 +1,37 @@
+# Introduction
+
+## Overview
+
+CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink the level it logs at. See [Background](#background) for the motivation, prior art and related standards.
+
+**Version:** 0.1.0-draft. Implementations declare the spec version they implement.
+
+**Conventions:** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Examples are informative.
+
+**Name:** CLOGD stands for Compact Log Directives and is pronounced like “clogged”. It is written CLOGD in documentation, package descriptions and issue titles, and `clogd` in package names; in conversation, “log directives” is fine. It is not a daemon. CLOGD is unrelated to CLEF (Serilog’s Compact Log Event Format): CLEF defines the format of log events, CLOGD defines which events reach which sink. Tagline: keep your sinks unclogged.
+
+**In scope:** variable names, grammar, resolution, matching semantics and diagnostic codes.
+
+**Out of scope (implementation-defined):** which sinks exist, and how records are produced.
+
+## Background
+
+*This section is non-normative: it explains why CLOGD exists and what it is not.*
+
+**Why.** Most applications log to several places at once: stderr, a file, a log table in their own database, an error tracker such as Sentry, a log store such as Loki. Which records go where is a deployment question, not a code question. The answer differs per stage of a DTAP street (development, testing, acceptance, production): debug output for one channel while testing, a quiet error tracker in acceptance, only warnings and up in production. It also differs between a web request and a CLI job of the same release. Yet every logging library answers it in its own configuration format, in code, YAML, XML or JSON, so changing it usually means a code change, a new build or a new image.
+
+**Prior art, and the gap.** Conventions exist, but only for levels and only within one ecosystem: the common `LOG_LEVEL`, Rust’s `RUST_LOG` (env\_logger and tracing’s `EnvFilter`), and npm’s `DEBUG=app:*`. Syslog’s selectors (`mail.err /var/log/mail.err`) are one of the oldest forms of log routing, but they belong to the system daemon and its fixed facilities. There is no cross-language convention for routing one application’s records to several sinks, with levels and filters per channel. CLOGD fills that gap.
+
+**A small problem, but a tricky one.** Choosing which records reach which sink is not a large problem area, and CLOGD keeps it that way. It is tricky enough to deserve a standard, though: defaults, environment and overrides must combine predictably; several sinks must not interfere; a typo must produce a diagnostic, not silence. Every library that solves this alone solves it slightly differently, and on a platform with services in several languages those differences show. A small standard with shared conformance vectors settles the rules once.
+
+**Why environment variables.** They need no file to ship, mount or template, and every platform sets them: container orchestrators, process managers, CI pipelines, hosting panels. One build runs in every stage, and changing what a stage logs takes a restart, not a release. A single command can override them for one run (`LOG_STDERR=debug ./console import`), which makes them easy for debugging. They also read the same in every language, so operators learn one syntax for the whole platform.
+
+**The twelve-factor app.** [Factor III](https://12factor.net/config) keeps configuration in the environment, so one build runs in every stage and only the variables change; CLOGD is configuration of that kind. [Factor XI](https://12factor.net/logs) treats logs as event streams: the application writes to stdout and the platform routes them. CLOGD fits that model too. With stdout as the only sink, it still sets levels per channel and filters at the source, which means less noise and lower ingest cost. Some sinks are in-process by nature, such as an error tracker’s SDK or an audit table; for those, CLOGD keeps the routing in the environment instead of in code.
+
+**OpenTelemetry.** CLOGD complements OpenTelemetry and does not compete with it. OpenTelemetry’s [environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) choose exporters, not routes: `OTEL_LOGS_EXPORTER` names the logs exporter (`otlp`, `console` or `none`), and `OTEL_LOG_LEVEL` sets the level of the SDK’s own internal logger, not of application logs. Its [declarative configuration](https://opentelemetry.io/blog/2026/stable-declarative-config/), pointed to by `OTEL_CONFIG_FILE`, configures SDK pipelines from a YAML file, without a directive language per channel. The OpenTelemetry Collector filters and routes after export, once records have left the process; CLOGD decides inside the process, before a record reaches a sink. They combine: an OTLP exporter can be one CLOGD sink and CLOGD levels are OpenTelemetry severity numbers (1–24).
+
+**Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels.
+
+**How it is made.** The specification comes first and is the reference, and implementations in several languages keep the design honest.
+
+**What CLOGD is not.** Not a log format (that is CLEF or OTLP), not a transport, not a collector, and not a daemon. It decides which records reach which sink; how a sink writes them is up to the implementation and its adapters.

@@ -1,0 +1,19 @@
+# Changelog
+
+What changed in the specification, the grammar and the conformance vectors, written for
+implementers: each entry says what an implementation has to do.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0.0 a minor version may
+change the meaning of a value.
+
+## [Unreleased]
+
+### Added
+
+- `LOG_SINKS` selects the active sinks; `LOG_<SINK>` gives a sink its level and `LOG_LEVEL`
+  the level of every sink without one. Levels are OpenTelemetry severity numbers; a record
+  outside 1–24 counts as the nearest end of the scale.
+  Diagnostics `E_UNKNOWN_LEVEL`, `E_INVALID_NAME` and `W_UNKNOWN_SINK`.
+
+[Unreleased]: https://github.com/clogd/clogd-spec/commits/main
