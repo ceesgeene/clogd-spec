@@ -45,7 +45,7 @@ clogd-spec/
 │   │   └── core.json     built from the YAML; what runners read
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
-├── packages/             php/, js/, rust/, python/: the language packages
+├── packages/             php/, js/, rust/, python/, java/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
 ├── go.mod, spec.go       the Go module, which embeds from the root
@@ -93,6 +93,7 @@ one as a dev-dependency and run every vector:
 | Rust       | `clogd-spec = "0.1"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
 | Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
 | Go         | `go get github.com/clogd/clogd-spec` | `clogdspec.Vectors()` |
+| Java       | `io.github.clogd:clogd-spec`, test scope | `ClogdSpec.vectors()` |
 
 ```rust
 for (file, json) in clogd_spec::vectors() {
@@ -123,9 +124,9 @@ as JSON, which every language parses the same way.
    a JSON file is missing or out of date, or a vector breaks the schema.
 4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
 
-A release sets the same version in `Cargo.toml`, `package.json` and
-`pyproject.toml`, then tags it (`v0.1.0`); Composer and Go take the version
-from the tag.
+A release sets the same version in `Cargo.toml`, `package.json`,
+`pyproject.toml` and `packages/java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
+take the version from the tag.
 
 ## License
 

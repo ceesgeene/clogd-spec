@@ -18,8 +18,8 @@
     "archive": {
         "exclude": [
             "/conformance/build.py", "/conformance/vectors/*.yaml", "/spec/*.md", "/.editorconfig", "/.gitignore", "/.gitattributes", "/.github", "/CHANGELOG.md",
-            "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python",
-            "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go"
+            "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python", "/packages/java",
+            "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go", "/jitpack.yml"
         ]
     }
 }
