@@ -6,7 +6,7 @@
 """Writes conformance/vectors/*.json from conformance/vectors/*.yaml after a lint and a schema check.
 
     uv run conformance/build.py            write the JSON files
-    uv run conformance/build.py --check    fail when a JSON file is missing or differs
+    uv run conformance/build.py --check    fail when a JSON file is missing or differs (CI)
 
 Without uv: pip install --requirements-from-script conformance/build.py (pip 26 and later) or
 pip install pyyaml jsonschema, then python3 conformance/build.py [--check].

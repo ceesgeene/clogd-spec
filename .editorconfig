@@ -9,8 +9,8 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-# The built vectors and the schema use two spaces.
-[*.{json,yaml}]
+# The built vectors, the schema and the workflows use two spaces.
+[*.{json,yaml,yml}]
 indent_size = 2
 
 # Prose and the grammar align text rather than indent it.
