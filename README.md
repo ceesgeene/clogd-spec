@@ -2,35 +2,42 @@
 
 **Keep your sinks unclogged.**
 
-Applications log to several places at once: stderr, a file, a table in their
-own database, an error tracker, a log store. Which records go where is a
-deployment question, not a code question: a test environment wants debug output
-for one channel, acceptance a quiet error tracker, production only warnings and
-up, and a CLI job something different from a web request. Yet every logging
-library answers it in its own configuration format, usually in code, so
-changing it means a new build.
+CLOGD is a framework-agnostic specification for configuring logging through
+environment variables: which sinks are active, and per sink the level it logs
+at.
 
-Conventions exist only for levels, and only within one ecosystem: Rust's
-`RUST_LOG`, npm's `DEBUG`, the common `LOG_LEVEL`. There is no cross-language
-way to route one application's records to several sinks, with levels per
-channel.
+```bash
+LOG_SINKS=stderr,sentry
+LOG_STDERR=info
+LOG_SENTRY=error
+```
 
-## Goal
+- `LOG_SINKS` turns on two sinks.
+- stderr gets `info` and up; Sentry gets `error` and up.
 
-A small standard for that routing, configured through environment variables:
-which sinks are active, and per sink which records reach it. It should be
+Levels are OpenTelemetry severity numbers.
 
-- **the same everywhere:** a value means the same in every language and
-  framework, so operators learn one syntax for a whole platform;
-- **small:** implementable from the specification and its tests alone;
-- **cheap:** parsed once at startup, and for most records a level comparison;
-- **predictable:** defaults, environment and overrides combine in one way, and a
-  typo produces a diagnostic, not silence.
+> **Status:** 0.1.0-draft. The syntax may still change.
 
-Out of scope: log formats, transports, collectors, and how a sink writes a
-record.
+CLOGD is pronounced like "clogged" and written CLOGD, or `clogd` in package
+names; in conversation, "log directives" is fine. It is not a daemon, and it is
+unrelated to CLEF (Serilog's Compact Log Event Format): CLEF defines what a log
+event looks like, CLOGD decides which events reach which sink.
 
-> **Status:** no specification yet.
+## This repository
+
+```
+clogd-spec/
+├── spec/
+│   ├── *.md              the specification text, starting with README.md
+│   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
+├── CHANGELOG.md          what changed in each version, for implementers
+└── LICENSE
+```
+
+The specification is in [`spec/`](spec/README.md), from the
+[introduction](spec/introduction.md) to the [reference](spec/reference.md).
+Where the grammar and the text differ, `spec/grammar.ebnf` wins.
 
 ## License
 
