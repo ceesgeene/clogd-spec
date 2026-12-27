@@ -45,6 +45,8 @@ clogd-spec/
 │   │   └── core.json     built from the YAML; what runners read
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
+├── packages/             php/: the language package
+├── composer.json         its manifest, which Composer needs at the root
 ├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
@@ -77,6 +79,23 @@ every file in `conformance/vectors/` is a vector file.
   - {channel: app, level: error,   expect: false}
 ```
 
+The vectors are published as packages that hold only the built JSON, the schema
+and the grammar. Every package has the same API: the list of vector files,
+the vector files as JSON text in name order, the schema and the grammar. Pin
+one as a dev-dependency and run every vector:
+
+| Language   | Install | Use |
+| ---------- | ------- | --- |
+| PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
+
+## Implementations
+
+| Language | Packages | Status |
+| -------- | -------- | ------ |
+| PHP      | `clogd/core` | in development |
+| Rust     | `clogd`, and `clogd-log` for the `log` crate | in development |
+| JavaScript, Python, Go, Java | — | designed |
+
 ## Contributing
 
 Vectors are written in YAML, because people read and edit them, and published
@@ -91,6 +110,9 @@ as JSON, which every language parses the same way.
 3. Commit the YAML and the JSON together. `conformance/build.py --check` fails when
    a JSON file is missing or out of date, or a vector breaks the schema.
 4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
+
+A release tags the repository (`v0.1.0`); Composer takes the version from the
+tag.
 
 ## License
 

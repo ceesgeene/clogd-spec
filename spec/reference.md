@@ -60,7 +60,7 @@ A runner also checks, for every vector, that loading each configuration export (
 
 ### Files, JSON and the schema
 
-The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are published with each spec version. A runner reads a checkout of the repository. The vectors are written in YAML, one file per profile, and published as JSON. People edit the YAML, which keeps directives readable and allows comments. Runners read only the JSON, which every language parses the same way without a YAML library.
+The vectors live in the spec’s own repository, `clogd/clogd-spec`, and are published with each spec version as packages that hold only the JSON files, the schema and the grammar: `clogd/spec` on Packagist. Each has the same API: the list of vector files, the vector files as JSON text in name order, the schema and the grammar. A runner pins one of them, or reads a checkout of the repository. The vectors are written in YAML, one file per profile, and published as JSON. People edit the YAML, which keeps directives readable and allows comments. Runners read only the JSON, which every language parses the same way without a YAML library.
 
 The [README](../README.md#this-repository) shows the repository layout.
 
@@ -69,5 +69,5 @@ The [README](../README.md#this-repository) shows the repository layout.
 - The schema rejects unknown keys, so a typo such as `expects:` fails instead of being ignored.
 - Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/schema.json`.
 
-The schema is [`conformance/schema.json`](../conformance/schema.json) and the build script [`conformance/build.py`](../conformance/build.py).
+The schema is [`conformance/schema.json`](../conformance/schema.json) and the build script [`conformance/build.py`](../conformance/build.py). The packages live in [`packages/`](../packages/), with their manifests at the repository root.
      *:!~"^Deprecated";
