@@ -25,7 +25,7 @@ LOG='stderr: info, app=debug;
 
 Levels are OpenTelemetry severity numbers.
 
-> **Status:** 0.1.0. The syntax may still change.
+> **Status:** 0.2.0-draft. The syntax may still change.
 
 CLOGD is pronounced like "clogged" and written CLOGD, or `clogd` in package
 names; in conversation, "log directives" is fine. It is not a daemon, and it is
