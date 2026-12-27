@@ -16,6 +16,9 @@ indent_size = 2
 [composer.json]
 indent_size = 4
 
+[{*.go,go.mod}]
+indent_style = tab
+
 # Prose and the grammar align text rather than indent it.
 [*.{md,ebnf}]
 indent_size = unset

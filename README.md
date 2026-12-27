@@ -48,6 +48,7 @@ clogd-spec/
 ├── packages/             php/, js/, rust/, python/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
+├── go.mod, spec.go       the Go module, which embeds from the root
 ├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
@@ -91,6 +92,7 @@ one as a dev-dependency and run every vector:
 | JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
 | Rust       | `clogd-spec = "0.1"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
 | Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
+| Go         | `go get github.com/clogd/clogd-spec` | `clogdspec.Vectors()` |
 
 ```rust
 for (file, json) in clogd_spec::vectors() {
@@ -122,8 +124,8 @@ as JSON, which every language parses the same way.
 4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
 
 A release sets the same version in `Cargo.toml`, `package.json` and
-`pyproject.toml`, then tags it (`v0.1.0`); Composer takes the version from the
-tag.
+`pyproject.toml`, then tags it (`v0.1.0`); Composer and Go take the version
+from the tag.
 
 ## License
 
