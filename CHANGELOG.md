@@ -9,6 +9,8 @@ change the meaning of a value.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - `LOG_SINKS` selects the active sinks; `LOG_<SINK>` gives a sink its level and `LOG_LEVEL`
@@ -54,4 +56,5 @@ change the meaning of a value.
   configuration export loads back to the same configuration. Exports can mask secret options.
 - The vectors, the schema and the grammar are published as packages with one API: `clogd/spec` on Packagist, `@clogd/spec` on npm, the `clogd-spec` crate, the `clogd-spec` Python package, the Go module `github.com/clogd/clogd-spec` and the Java artifact `io.github.clogd:clogd-spec`.
 
-[Unreleased]: https://github.com/clogd/clogd-spec/commits/main
+[Unreleased]: https://github.com/clogd/clogd-spec/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/clogd/clogd-spec/releases/tag/v0.1.0

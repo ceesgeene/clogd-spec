@@ -4,7 +4,7 @@
 
 CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink a directive that sets levels per channel. Directives support named groups, multiple names with `|`, glob channels and vetoes. See [Background](#background) for the motivation, prior art and related standards.
 
-**Version:** 0.1.0-draft. Implementations declare the spec version they implement.
+**Version:** 0.1.0. Implementations declare the spec version they implement.
 
 **Conventions:** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Examples are informative.
 

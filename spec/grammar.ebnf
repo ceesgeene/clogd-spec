@@ -1,6 +1,6 @@
 (*
   CLOGD — Compact Log Directives
-  Grammar, version 0.1.0-draft
+  Grammar, version 0.1.0
   Notation: ISO/IEC 14977 EBNF.
 
   Lexical rules not expressed below:
