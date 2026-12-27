@@ -15,8 +15,25 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
 | `LOG_<SINK>` | Directive for one sink; replaces everything else for that sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 | `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
+| `LOG_<SINK>_<OPTION>` | Sink option; read only for options the sink declares, value implementation-defined | `LOG_STDERR_FORMAT=json` |
 
-Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
+Sinks are identifiers. Which sinks exist, which options each one declares, and what those options mean is implementation-defined; this spec only defines how option variables are named and read. An implementation MAY provide a family of sinks by a pattern, such as `file_*`, so the environment can add sinks of one kind without a change in code; each active sink still has a name of its own, and a reserved word never becomes a sink. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
+
+A sink MAY declare an option secret, such as a DSN or a token. Implementations MUST NOT put the value of a secret option in diagnostics or in other output meant for people, such as a debug representation.
+
+### Variable discovery
+
+Implementations MUST read the configuration once, at configuration time, by looking up names, not by interpreting every variable under the prefix. Names are compared in uppercase. Implementation defaults and overrides go through the same steps as a map; precedence (overrides > environment > defaults) is applied per name.
+
+1. Fixed names: `LOG`, `LOG_LEVEL`, `LOG_CONTEXT`, `LOG_SINKS` and, when a context is set, `LOG_SINKS_<CONTEXT>`.
+2. For each active sink: `LOG_<SINK>`, and `LOG_<SINK>_<OPTION>` for each option the sink declares.
+3. For each group referenced as `@name`, also inside other groups: `LOG_GROUP_<NAME>`.
+
+No other variable under the prefix is read. Variables that belong to other tools, such as Laravel’s `LOG_CHANNEL` or Spring’s `LOG_PATH`, need no configuration and cause no diagnostics, and neither does an option the sink does not declare.
+
+Because the fixed names come first, `sinks`, `context`, `level`, `group` and `clogd` cannot be sink names (`E_RESERVED_SINK`): `LOG_LEVEL` would otherwise be both the base level and the directive of a sink `level`. `clogd` stays reserved for meta settings under `LOG_CLOGD_` in a later version.
+
+**Linting.** A variable under the prefix that nothing reads may be a typo (`LOG_STDER`). Implementations MAY offer an opt-in check that reports such variables as `W_UNKNOWN_VARIABLE`, with an ignore list for names that belong to other tools; the `clogd check` command-line tool is the intended place. Normal configuration MUST NOT report it.
 
 ### Context
 
@@ -30,7 +47,7 @@ The context is an optional identifier for how the process runs, fixed for the li
 - `web` and `cli` are canonical. Applications and integrations MAY use others (`worker`, `cron`, `test`).
 - `LOG_CONTEXT` sets the context and overrides an integration. Use it when the same image runs in several roles, such as a queue worker that should be treated as `worker`.
 - The context selects `LOG_SINKS_<CONTEXT>` (see Active sinks). It is not a field of the record: to keep a sink out of one context, leave it out of that context’s list, as in `LOG_SINKS_CLI=stderr`.
-- With no context, no `LOG_SINKS_<CONTEXT>` variable is used, and none causes a diagnostic: the same environment may be shared with processes that do set a context.
+- With no context, no `LOG_SINKS_<CONTEXT>` variable is used. Discovery still recognises them, so they never become sink names, and they cause no diagnostic: the same environment may be shared with processes that do set a context.
 
 ### Missing channels
 
@@ -44,7 +61,7 @@ Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapte
 
 ## Grammar
 
-The grammar is maintained in [grammar.ebnf](grammar.ebnf), in ISO/IEC 14977 EBNF. The tables below explain it; where they differ, the grammar wins.
+The grammar is maintained in [grammar.ebnf](grammar.ebnf), in ISO/IEC 14977 EBNF. The tables below explain it; where they differ, the grammar wins. Sink option values are implementation-defined and sit outside the grammar.
 
 Separators, from loosest to tightest binding:
 
@@ -72,6 +89,7 @@ Inside `""` the outer separators don't count. Whitespace around every token is t
 | Channels | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
 | Sink, group, context and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
 | Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
+| Reserved sink names | `sinks`, `context`, `level`, `group`, `clogd` |
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
@@ -147,6 +165,8 @@ LOG_SENTRY=off        # sentry is not built; remove the variable to restore it
 ```
 
 An active sink that the implementation does not provide is skipped with `W_UNKNOWN_SINK`. It is a warning, not an error: one environment is often shared by processes that do not all provide the same sinks.
+
+**Sources:** implementation overrides > environment > implementation defaults. Implementations MAY accept overrides and defaults from their own configuration (for example a settings file), using the same variable names without the prefix.
 
 Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins, and later rules win at equal specificity. A shared base section goes first, per-sink refinements after.
 
