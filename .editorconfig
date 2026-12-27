@@ -9,8 +9,8 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-# The built vectors, the schema and the workflows use two spaces; composer.json keeps four.
-[*.{json,yaml,yml}]
+# The built vectors, the schema, npm, JavaScript and the workflows use two spaces; composer.json keeps four.
+[*.{json,yaml,yml,js,ts}]
 indent_size = 2
 
 [composer.json]
