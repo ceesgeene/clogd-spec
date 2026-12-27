@@ -50,5 +50,7 @@ change the meaning of a value.
   be declared secret: their values never appear in diagnostics.
   A family of sinks, such as `file_*`, lets the environment add sinks of one kind.
   `E_RESERVED_SINK` and `W_UNKNOWN_VARIABLE`.
+- Configuration exports: effective, expanded and compact. A runner checks that every
+  configuration export loads back to the same configuration. Exports can mask secret options.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
