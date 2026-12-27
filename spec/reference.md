@@ -21,7 +21,10 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
-| `E_INVALID_NAME` | A sink, group or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink skipped; group reference dropped |
+| `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
+| `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
+| `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
+| `E_INVALID_NAME` | A sink, group or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink or section skipped; group reference dropped |
 | `W_UNKNOWN_SINK` | An active sink isn’t provided by the implementation | Sink skipped |
 
 ## Conformance

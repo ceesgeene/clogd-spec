@@ -98,6 +98,27 @@
   - {channel: x, level: info, expect: true}
   - {channel: y, level: info, expect: true}
   - {channel: z, level: info, expect: false}
+- name: a section without a key
+  profile: core
+  on_error: drop
+  env:
+    LOG: 'info; stderr: debug'
+  sink: stderr
+  diagnostics: [E_SECTION_NO_KEY]
+  cases:
+  - {channel: x, level: debug, expect: true}
+- name: a section with an empty key
+  profile: core
+  on_error: drop
+  env:
+    LOG: 'stderr|: info'
+  diagnostics: [E_SECTION_EMPTY_KEY]
+- name: a section that names sinks and groups
+  profile: core
+  on_error: drop
+  env:
+    LOG: 'stderr|@noise: info'
+  diagnostics: [E_SECTION_MIXED_KEYS]
 - name: LOG_LEVEL is the base of every sink
   profile: core
   env:
@@ -129,6 +150,49 @@
   cases:
   - {channel: x, level: warning, expect: true}
   - {channel: x, level: info, expect: false}
+- name: a group section in LOG
+  profile: core
+  env:
+    LOG: '@noise: off, cron; stderr: info, @noise'
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: cron, level: emergency, expect: false}
+  - {channel: x, level: info, expect: true}
+- name: a section for several sinks
+  profile: core
+  env:
+    LOG_SINKS: stderr,file
+    LOG: 'stderr|file: error'
+  sink: file
+  diagnostics: []
+  cases:
+  - {channel: x, level: error, expect: true}
+  - {channel: x, level: warning, expect: false}
+- name: an empty section uses the base level
+  profile: core
+  env:
+    LOG_LEVEL: error
+    LOG_SINKS: stderr,file
+    LOG: 'stderr:; file: debug'
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: x, level: warning, expect: false}
+  - {channel: x, level: error, expect: true}
+- name: LOG_SINKS decides, a section adds no sink
+  profile: core
+  env:
+    LOG_SINKS: stderr
+    LOG: 'stderr: info; file: debug'
+  sinks: [stderr]
+  diagnostics: []
+- name: without LOG_SINKS the sections name the sinks
+  profile: core
+  env:
+    LOG: 'file: info'
+  sinks: [file]
+  diagnostics: []
 - name: without any sink list, stderr
   profile: core
   env:

@@ -30,5 +30,8 @@ change the meaning of a value.
 - Named groups: `LOG_GROUP_<NAME>` defines a group, `@name` uses it.
   `E_UNKNOWN_GROUP` and `E_RECURSIVE_GROUP`.
 - Multiple names: `a|b=level` is one rule for both. `E_EMPTY_NAME`.
+- Single-variable configuration: `LOG` holds sections separated by `;`, each `key: directives`, where
+  the key names sinks or groups (`@name`). `E_SECTION_NO_KEY`, `E_SECTION_EMPTY_KEY` and
+  `E_SECTION_MIXED_KEYS`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
