@@ -27,5 +27,7 @@ change the meaning of a value.
   longest literal prefix, then the most literal characters, then the last rule. The empty channel is matched by `*`, never by a name.
 - Errors refuse the configuration by default (Throw). Implementations may offer Drop instead,
   chosen in code or deployment configuration. Vectors may set `on_error`.
+- Named groups: `LOG_GROUP_<NAME>` defines a group, `@name` uses it.
+  `E_UNKNOWN_GROUP` and `E_RECURSIVE_GROUP`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

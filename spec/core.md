@@ -11,8 +11,9 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
 | `LOG_<SINK>` | Directive for one sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
+| `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
 
-Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` maps to variable names as described under Lexical rules.
+Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
 
 ### Missing channels
 
@@ -43,11 +44,11 @@ Whitespace around every token is trimmed.
 | --- | --- |
 | Encoding | UTF-8; matching works on Unicode code points |
 | Channels | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
-| Sink and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
-| Variable names | Compared in uppercase. `<SINK>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
+| Sink, group and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
+| Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
-| Directives | The lead rule applies per directive: each variable value. A sink has a list of directives, `LOG_LEVEL` and then its own; their parsed item lists are concatenated, never raw strings |
+| Directives | The lead rule applies per directive: each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
 
 ### Glob matching
 
@@ -67,6 +68,11 @@ Each source replaces the previous one; nothing merges across sources.
 2. `LOG_<SINK>` when set.
 
 `LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base.
+
+**A group’s directives** (the first source that exists):
+
+1. `LOG_GROUP_<NAME>`
+2. Implementation defaults
 
 **Active sinks** are determined once, at configuration time:
 
@@ -115,6 +121,11 @@ Implementations MAY declare extra level names with a severity number (Java `fine
 | lead: a single bare word | Default for this directive; MUST be a known level name, else `E_UNKNOWN_LEVEL` and dropped |
 | `target=level` | That level |
 | bare `target` in a directive | `all` (Rust rule) |
+| bare member in a group | Group default, else outer group default, else `all` |
+| `@g` | Each member’s own level |
+| `@g=level` | Forces that level on every member, at any depth |
+
+Unlike a bare channel, which logs at `all`, a bare group keeps the levels its definition gives.
 
 Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
 
@@ -128,10 +139,11 @@ The first criterion that separates two matching rules decides:
 
 In short: the most specific channel wins, then the later rule.
 
-The default applies only when no rule matches.
+The default applies only when no rule matches. Post-filtering follows from rule 3: `off,@audit,content=off` drops `content`, a member of `@audit`.
 
 ### Error handling
 
 - A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
 - When errors drop instead of refusing (Drop mode), an invalid item drops that item.
-- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s directives.
+- Unknown groups and recursive groups are skipped.
+- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s and each group’s directives.
