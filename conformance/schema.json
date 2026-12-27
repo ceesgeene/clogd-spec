@@ -13,6 +13,7 @@
         "name": { "type": "string", "minLength": 1 },
         "profile": { "$ref": "#/$defs/profile" },
         "env": { "type": "object", "additionalProperties": { "type": "string" } },
+        "context": { "type": "string" },
         "on_error": { "enum": ["throw", "drop"], "description": "what errors do; throw when absent" },
         "sinks": { "type": "array", "items": { "type": "string" } },
         "sink": { "type": "string" },

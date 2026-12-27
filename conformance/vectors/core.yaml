@@ -40,6 +40,14 @@
   - E_UNKNOWN_LEVEL
   - E_UNKNOWN_GROUP
   effective: warnig, cron=loud, @missing=info
+- name: no context, context sinks unused
+  profile: core
+  env:
+    LOG_SINKS: stderr
+    LOG_SINKS_CLI: stderr,file
+  sinks:
+  - stderr
+  diagnostics: []
 - name: dash and underscore are the same in names
   profile: core
   env:
@@ -119,6 +127,23 @@
   env:
     LOG: 'stderr|@noise: info'
   diagnostics: [E_SECTION_MIXED_KEYS]
+- name: the context selects its sink list
+  profile: core
+  context: cli
+  env:
+    LOG_SINKS: stderr
+    LOG_SINKS_CLI: stderr,file
+  sinks: [stderr, file]
+  diagnostics: []
+- name: LOG_CONTEXT overrides the integration's context
+  profile: core
+  context: web
+  env:
+    LOG_CONTEXT: cli
+    LOG_SINKS_WEB: stderr
+    LOG_SINKS_CLI: file
+  sinks: [file]
+  diagnostics: []
 - name: LOG_LEVEL is the base of every sink
   profile: core
   env:

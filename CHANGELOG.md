@@ -33,5 +33,8 @@ change the meaning of a value.
 - Single-variable configuration: `LOG` holds sections separated by `;`, each `key: directives`, where
   the key names sinks or groups (`@name`). `E_SECTION_NO_KEY`, `E_SECTION_EMPTY_KEY` and
   `E_SECTION_MIXED_KEYS`.
+- Contexts: an optional identifier for how the process runs (`web`, `cli`, …), set by the
+  integration or `LOG_CONTEXT`. `LOG_SINKS_<CONTEXT>` sets the active sinks in that
+  context. Vectors may set `context`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
