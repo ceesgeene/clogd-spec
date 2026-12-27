@@ -128,6 +128,149 @@
     ]
   },
   {
+    "name": "level range splits stdout and stderr",
+    "profile": "core",
+    "env": {
+      "LOG_SINKS": "stdout,stderr",
+      "LOG_STDOUT": "info..warning",
+      "LOG_STDERR": "error"
+    },
+    "sink": "stdout",
+    "cases": [
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "info",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "warning",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "error",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "level range on one channel",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "info, app=debug..info"
+    },
+    "sink": "stderr",
+    "cases": [
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "notice",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "runtime",
+        "level": "warning",
+        "expect": true
+      },
+      {
+        "channel": "runtime",
+        "level": "debug",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "level range in a group",
+    "profile": "core",
+    "env": {
+      "LOG_GROUP_QUIET": "trace..info, cron, mail",
+      "LOG_STDERR": "warning, @quiet"
+    },
+    "sink": "stderr",
+    "cases": [
+      {
+        "channel": "cron",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "cron",
+        "level": "error",
+        "expect": false
+      },
+      {
+        "channel": "runtime",
+        "level": "error",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "invalid level ranges",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "info, app=warning..info, cron=off..error, mail=info.., db=debug..loud"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_INVALID_LEVEL_RANGE",
+      "E_INVALID_LEVEL_RANGE",
+      "E_INVALID_LEVEL_RANGE",
+      "E_UNKNOWN_LEVEL"
+    ]
+  },
+  {
+    "name": "fatal is an alias of emergency",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "fatal, app=critical..alert"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "x",
+        "level": "emergency",
+        "expect": true
+      },
+      {
+        "channel": "x",
+        "level": "alert",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "critical",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "alert",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "fatal",
+        "expect": false
+      }
+    ]
+  },
+  {
     "name": "an empty name is skipped",
     "profile": "core",
     "on_error": "drop",
@@ -309,6 +452,25 @@
         "level": "warning",
         "expect": true
       },
+      {
+        "channel": "x",
+        "level": "info",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "LOG_LEVEL takes no range",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_LEVEL": "info..error"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNKNOWN_LEVEL"
+    ],
+    "cases": [
       {
         "channel": "x",
         "level": "info",

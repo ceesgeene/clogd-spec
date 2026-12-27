@@ -16,7 +16,8 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 
 | Code | Raised when | Effect |
 | --- | --- | --- |
-| `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name | Item or variable dropped |
+| `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name; also an unknown name in a level range | Item or variable dropped |
+| `E_INVALID_LEVEL_RANGE` | A level range `min..max` has an empty end, `off`, or a max below its min | Item dropped |
 | `E_INVALID_ITEM` | An empty target | Item dropped |
 | `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |

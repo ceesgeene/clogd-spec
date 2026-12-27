@@ -28,7 +28,7 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **Why environment variables.** They need no file to ship, mount or template, and every platform sets them: container orchestrators, process managers, CI pipelines, hosting panels. One build runs in every stage, and changing what a stage logs takes a restart, not a release. A single command can override them for one run (`LOG_STDERR=debug ./console import`), which makes them easy for debugging. They also read the same in every language, so operators learn one syntax for the whole platform.
 
-**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` mean the same. CLOGD adds sinks, named groups, multiple names with `|` and glob channels.
+**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` mean the same. CLOGD adds sinks, level ranges, named groups, multiple names with `|` and glob channels.
 
 **The twelve-factor app.** [Factor III](https://12factor.net/config) keeps configuration in the environment, so one build runs in every stage and only the variables change; CLOGD is configuration of that kind. [Factor XI](https://12factor.net/logs) treats logs as event streams: the application writes to stdout and the platform routes them. CLOGD fits that model too. With stdout as the only sink, it still sets levels per channel and filters at the source, which means less noise and lower ingest cost. Some sinks are in-process by nature, such as an error tracker’s SDK or an audit table; for those, CLOGD keeps the routing in the environment instead of in code.
 

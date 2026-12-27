@@ -35,7 +35,11 @@
 
   6. Levels are names on the OpenTelemetry SeverityNumber scale (1-24,
      higher = more severe); a record passes when its severity is at least
-     the threshold. The canonical names below are valid everywhere.
+     the threshold. A level range min..max passes severities from min up to,
+     not including, the next canonical level above max; "off" is not
+     allowed in a range and max below min is E_INVALID_LEVEL_RANGE.
+     LOG_LEVEL takes one level name, no range. The canonical names below
+     are valid everywhere.
      Implementations MAY declare additional level names with a severity
      number; they MUST NOT redefine canonical names or aliases. Which
      level-names are valid is checked after parsing, not by this grammar.
@@ -76,7 +80,8 @@ ident-char      = ? "A" to "Z" or "0" to "9" ? ;
 
 log-value       = [ section ] , { ";" , [ section ] } ; (* LOG; empty sections are ignored   *)
 directive-value = directive ;                           (* LOG_<SINK>, LOG_GROUP_<NAME>      *)
-level-value     = level-name ;                          (* LOG_LEVEL: base for every sink    *)
+level-value     = level-name ;                          (* LOG_LEVEL: base for every sink;
+                                                           no range                          *)
 sink-list-value = [ ascii-name , { "," , ascii-name } ] ;
                                                         (* LOG_SINKS, LOG_SINKS_<CONTEXT>:
                                                            the set of active sinks           *)
@@ -99,7 +104,7 @@ directive       = [ lead ] , { "," , [ item ] } ;       (* empty items are ignor
 lead            = default-level                         (* single bare word: always a level  *)
                 | item ;
 default-level   = level ;
-level           = level-name ;
+level           = level-name , [ ".." , level-name ] ;  (* min..max: both ends included      *)
 item            = target , [ "=" , level ] ;            (* no level: "all" in a directive,
                                                            the group default in a group      *)
 target          = names ;

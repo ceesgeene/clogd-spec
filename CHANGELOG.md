@@ -36,5 +36,6 @@ change the meaning of a value.
 - Contexts: an optional identifier for how the process runs (`web`, `cli`, …), set by the
   integration or `LOG_CONTEXT`. `LOG_SINKS_<CONTEXT>` sets the active sinks in that
   context. Vectors may set `context`.
+- Level ranges `min..max`, in a lead and after `=`. `E_INVALID_LEVEL_RANGE`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

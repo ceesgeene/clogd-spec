@@ -61,16 +61,18 @@ implementation conforms when it passes every vector. `conformance/schema.json`
 describes every key; every file in `conformance/vectors/` is a vector file.
 
 ```yaml
-- name: LOG_LEVEL is the base of every sink
+- name: level range splits stdout and stderr
   profile: core
   env:
-    LOG_LEVEL: error
-    LOG_SINKS: stderr,file
-    LOG_FILE: debug
-  sink: stderr
+    LOG_SINKS: stdout,stderr
+    LOG_STDOUT: info..warning
+    LOG_STDERR: error
+  sink: stdout
   cases:
-  - {channel: x, level: warning, expect: false}
-  - {channel: x, level: error,   expect: true}
+  - {channel: app, level: debug,   expect: false}
+  - {channel: app, level: info,    expect: true}
+  - {channel: app, level: warning, expect: true}
+  - {channel: app, level: error,   expect: false}
 ```
 
 ## Contributing
