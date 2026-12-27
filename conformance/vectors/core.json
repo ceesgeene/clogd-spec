@@ -116,6 +116,30 @@
     ]
   },
   {
+    "name": "an empty name is skipped",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_STDERR": "info, a||b=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_EMPTY_NAME"
+    ],
+    "cases": [
+      {
+        "channel": "a",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "b",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
     "name": "a recursive group",
     "profile": "core",
     "on_error": "drop",
@@ -363,6 +387,37 @@
       {
         "channel": "app",
         "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "multiple names share one level",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, cron|queue=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "cron",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "queue",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app",
+        "level": "warning",
         "expect": true
       }
     ]
