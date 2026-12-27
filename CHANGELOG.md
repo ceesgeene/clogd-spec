@@ -17,5 +17,11 @@ change the meaning of a value.
   Diagnostics `E_UNKNOWN_LEVEL`, `E_INVALID_NAME` and `W_UNKNOWN_SINK`.
 - Conformance vectors in `conformance/vectors/`, written in YAML and built to JSON, with
   a JSON Schema. An implementation conforms when it passes every vector.
+- Directives: a sink's value is a lead level followed by `channel=level` rules.
+  `E_INVALID_ITEM` for an empty target. Vectors may check a sink's `effective` directives.
+- Channels: loggers without them expose an attribute or a default channel, both set in code;
+  a record without a channel has the default channel, or the empty channel.
+- Two checks: `mayAllow(channel, level)` as early as the logger allows, `allows(record)` after;
+  `mayAllow` never refuses what `allows` could pass.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

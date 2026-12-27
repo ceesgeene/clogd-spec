@@ -1,5 +1,17 @@
 # yaml-language-server: $schema=../schema.json
 
+- name: lead is a level, later bare words are channels
+  profile: core
+  env:
+    LOG_STDERR: off, error, debug
+  sink: stderr
+  cases:
+  - channel: error
+    level: trace
+    expect: true
+  - channel: runtime
+    level: error
+    expect: false
 - name: LOG_LEVEL is the base of every sink
   profile: core
   env:
@@ -27,3 +39,29 @@
     LOG_STDERR: info
   sinks: [stderr]
   diagnostics: []
+- name: level aliases, in any case
+  profile: core
+  env:
+    LOG_STDERR: WARN, a=Err, b=crit, c=emerg, d=none, e=all
+  sink: stderr
+  diagnostics: []
+  cases:
+  - {channel: x, level: warning, expect: true}
+  - {channel: x, level: info, expect: false}
+  - {channel: a, level: error, expect: true}
+  - {channel: a, level: warning, expect: false}
+  - {channel: b, level: critical, expect: true}
+  - {channel: b, level: error, expect: false}
+  - {channel: c, level: emergency, expect: true}
+  - {channel: c, level: alert, expect: false}
+  - {channel: d, level: emergency, expect: false}
+  - {channel: e, level: trace, expect: true}
+- name: empty items are ignored
+  profile: core
+  env:
+    LOG_STDERR: 'info,, app=debug,'
+  sink: stderr
+  diagnostics: []
+  effective: 'info,, app=debug,'
+  cases:
+  - {channel: app, level: debug, expect: true}

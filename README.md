@@ -3,17 +3,18 @@
 **Keep your sinks unclogged.**
 
 CLOGD is a framework-agnostic specification for configuring logging through
-environment variables: which sinks are active, and per sink the level it logs
-at.
+environment variables: which sinks are active, and per sink a directive that
+sets levels per channel.
 
 ```bash
 LOG_SINKS=stderr,sentry
-LOG_STDERR=info
-LOG_SENTRY=error
+LOG_STDERR='info, app=debug'
+LOG_SENTRY='error'
 ```
 
 - `LOG_SINKS` turns on two sinks.
-- stderr gets `info` and up; Sentry gets `error` and up.
+- stderr gets `info` and up, and `debug` and up for the `app` channel.
+- Sentry gets `error` and up.
 
 Levels are OpenTelemetry severity numbers.
 
@@ -48,7 +49,7 @@ Where the grammar and the text differ, `spec/grammar.ebnf` wins.
 ## Conformance vectors
 
 Each vector sets environment variables, then checks the diagnostics, the active
-sinks and whether given records pass. An
+sinks, the effective directives and whether given records pass. An
 implementation conforms when it passes every vector. `conformance/schema.json`
 describes every key; every file in `conformance/vectors/` is a vector file.
 

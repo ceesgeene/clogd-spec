@@ -1,6 +1,6 @@
 # Core
 
-This chapter defines the variables, the grammar, how values resolve, and what levels mean. The Introduction chapter has the overview and the conventions.
+This chapter defines the variables, the grammar, how values resolve, and what levels, channels and rules mean. The Introduction chapter has the overview and the conventions.
 
 ## Variables
 
@@ -10,44 +10,77 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | --- | --- | --- |
 | `LOG_SINKS` | Comma-separated active sinks | `stderr,file,sentry` |
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
-| `LOG_<SINK>` | Level for one sink. `off` switches the sink off entirely | `LOG_STDERR=info`, `LOG_SENTRY=off` |
+| `LOG_<SINK>` | Directive for one sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 
 Sinks are identifiers. Which sinks exist and what they do is implementation-defined. `<SINK>` maps to variable names as described under Lexical rules.
 
+### Missing channels
+
+Some loggers have no channels, only attributes (Go’s `log/slog`). Their adapters can expose one attribute as the channel, or give records a default channel.
+
+- The attribute is named `channel` by default. Implementations SHOULD let the application configure that name in code. It is not a variable: the name is part of how the code logs, and changing it per deployment would turn every channel rule into a rule for the empty channel.
+- One name only, with no fallback list.
+- Where the attribute is read is up to the adapter, within the two checks. An attribute bound to the logger is known when `mayAllow` runs, so `mayAllow` can use it. An attribute set per call is not, so `mayAllow` can then only refuse what no channel would pass.
+- Implementations MAY let the application set a default channel in code, such as `app`. It applies only to a record without a channel and never replaces one. Like the attribute name, it is not a variable.
+- A record without a channel has the default channel, or the empty channel when none is set.
+
 ## Grammar
 
-The grammar is maintained in [grammar.ebnf](grammar.ebnf), in ISO/IEC 14977 EBNF. The table below explains it; where they differ, the grammar wins.
+The grammar is maintained in [grammar.ebnf](grammar.ebnf), in ISO/IEC 14977 EBNF. The tables below explain it; where they differ, the grammar wins.
+
+Separators, from loosest to tightest binding:
+
+| Separator | Splits | Where |
+| --- | --- | --- |
+| `,` | items |  |
+| `=` | target from level | last top-level occurrence |
+
+Whitespace around every token is trimmed.
 
 ### Lexical rules
 
 | Item | Rule |
 | --- | --- |
 | Encoding | UTF-8; matching works on Unicode code points |
+| Channels | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
 | Sink and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
 | Variable names | Compared in uppercase. `<SINK>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
 | Empty variables | An empty value counts as unset |
+| Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
+| Directives | The lead rule applies per directive: each variable value. A sink has a list of directives, `LOG_LEVEL` and then its own; their parsed item lists are concatenated, never raw strings |
 
 ## Resolution
 
 Each source replaces the previous one; nothing merges across sources.
 
-**A sink’s level**, in order:
+**A sink’s directives**, in order:
 
-1. The base: `LOG_LEVEL`, else `warning`.
+1. The base: `LOG_LEVEL` as an implicit first directive (a lone lead), else `warning`.
 2. `LOG_<SINK>` when set.
 
-`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. A sink’s own level overrides the base.
+`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base.
 
 **Active sinks** are determined once, at configuration time:
 
 1. `LOG_SINKS`, when set.
 2. Otherwise implementation-defined (RECOMMENDED: `stderr`).
 
-`LOG_SINKS` decides which sinks exist; `LOG_<SINK>` decides how each one filters. A sink whose level is `off` MUST NOT be built: no client, no connection.
+`LOG_SINKS` decides which sinks exist; `LOG_<SINK>` decides how each one filters. A sink whose directives can pass no record (default `off` and no rule above `off`) MUST NOT be built: no client, no connection. `LOG_<SINK>=off` therefore switches a sink off completely, rules included.
 
 An active sink that the implementation does not provide is skipped with `W_UNKNOWN_SINK`. It is a warning, not an error: one environment is often shared by processes that do not all provide the same sinks.
 
+Concatenation works as layering: implementations join the parsed item lists of each directive, so every directive’s lead can set a default and the last default wins.
+
 ## Semantics
+
+### Two checks
+
+Implementations decide in two steps, so a logger can skip a record before doing the work of handling it:
+
+- `mayAllow(channel, level)` runs as early as the logger allows, with only the channel and the level.
+- `allows(record)` runs on the record and gives the final answer.
+
+`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. With only channel rules, both give the same answer. The names are informative: implementations follow their language’s naming.
 
 ### Levels
 
@@ -69,7 +102,16 @@ Levels are names on the OpenTelemetry SeverityNumber scale (1–24, higher is mo
 
 Implementations MAY declare extra level names with a severity number (Java `fine` = 7, `finest` = 2). They MUST NOT redefine canonical names or aliases. Shared configurations SHOULD use canonical names only.
 
+| Form | Level |
+| --- | --- |
+| lead: a single bare word | Default for this directive; MUST be a known level name, else `E_UNKNOWN_LEVEL` and dropped |
+| `target=level` | That level |
+| bare `target` in a directive | `all` (Rust rule) |
+
+Rust’s `RUST_LOG=my_crate` (a single bare crate) has no direct equivalent: in CLOGD a bare lead word is a level. Write `off, my_crate` or `my_crate=all`.
+
 ### Error handling
 
-- Configuration errors MUST NOT stop logging or the application. Implementations fail open per variable.
-- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s level.
+- Configuration errors MUST NOT stop logging or the application. Implementations fail open per item.
+- An invalid item drops that item.
+- Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s directives.
