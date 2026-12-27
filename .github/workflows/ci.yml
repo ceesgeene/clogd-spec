@@ -96,3 +96,23 @@ jobs:
           toolchain: ${{ matrix.rust }}
       - run: cargo test
       - run: cargo package
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.x']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install build
+      - run: python -m build
+      - name: Test against the installed wheel, not the checkout
+        run: |
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          python -m unittest discover "$GITHUB_WORKSPACE/packages/python/tests"
