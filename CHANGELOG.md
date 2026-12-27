@@ -25,5 +25,7 @@ change the meaning of a value.
   `mayAllow` never refuses what `allows` could pass.
 - Channel globs (`*`, `?`) and rule selection: an exact channel wins, then the glob with the
   longest literal prefix, then the most literal characters, then the last rule. The empty channel is matched by `*`, never by a name.
+- Errors refuse the configuration by default (Throw). Implementations may offer Drop instead,
+  chosen in code or deployment configuration. Vectors may set `on_error`.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

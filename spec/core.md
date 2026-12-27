@@ -132,6 +132,6 @@ The default applies only when no rule matches.
 
 ### Error handling
 
-- Configuration errors MUST NOT stop logging or the application. Implementations fail open per item.
-- An invalid item drops that item.
+- A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
+- When errors drop instead of refusing (Drop mode), an invalid item drops that item.
 - Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s directives.
