@@ -9,6 +9,10 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
+# The built vectors and the schema use two spaces.
+[*.{json,yaml}]
+indent_size = 2
+
 # Prose and the grammar align text rather than indent it.
 [*.{md,ebnf}]
 indent_size = unset

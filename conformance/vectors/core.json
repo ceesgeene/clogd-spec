@@ -1,0 +1,54 @@
+[
+  {
+    "name": "LOG_LEVEL is the base of every sink",
+    "profile": "core",
+    "env": {
+      "LOG_LEVEL": "error",
+      "LOG_SINKS": "stderr,file",
+      "LOG_FILE": "debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "x",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "x",
+        "level": "error",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "a sink's own lead overrides LOG_LEVEL",
+    "profile": "core",
+    "env": {
+      "LOG_LEVEL": "error",
+      "LOG_SINKS": "stderr,file",
+      "LOG_FILE": "debug"
+    },
+    "sink": "file",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "x",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "without any sink list, stderr",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "info"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "diagnostics": []
+  }
+]

@@ -10,7 +10,7 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **Name:** CLOGD stands for Compact Log Directives and is pronounced like “clogged”. It is written CLOGD in documentation, package descriptions and issue titles, and `clogd` in package names; in conversation, “log directives” is fine. It is not a daemon. CLOGD is unrelated to CLEF (Serilog’s Compact Log Event Format): CLEF defines the format of log events, CLOGD defines which events reach which sink. Tagline: keep your sinks unclogged.
 
-**In scope:** variable names, grammar, resolution, matching semantics and diagnostic codes.
+**In scope:** variable names, grammar, resolution, matching semantics, diagnostic codes and conformance tests.
 
 **Out of scope (implementation-defined):** which sinks exist, and how records are produced.
 
@@ -32,6 +32,6 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels.
 
-**How it is made.** The specification comes first and is the reference, and implementations in several languages keep the design honest.
+**How it is made.** The specification comes first and is the reference. Shared conformance vectors, published as JSON, test every implementation the same way, and implementations in several languages keep the design honest.
 
 **What CLOGD is not.** Not a log format (that is CLEF or OTLP), not a transport, not a collector, and not a daemon. It decides which records reach which sink; how a sink writes them is up to the implementation and its adapters.

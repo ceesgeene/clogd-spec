@@ -31,6 +31,12 @@ clogd-spec/
 ├── spec/
 │   ├── *.md              the specification text, starting with README.md
 │   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
+├── conformance/
+│   ├── vectors/
+│   │   ├── core.yaml     the conformance vectors
+│   │   └── core.json     built from the YAML; what runners read
+│   ├── build.py          YAML → JSON, with a lint and the schema check
+│   └── schema.json       JSON Schema of a vector file
 ├── CHANGELOG.md          what changed in each version, for implementers
 └── LICENSE
 ```
@@ -38,6 +44,41 @@ clogd-spec/
 The specification is in [`spec/`](spec/README.md), from the
 [introduction](spec/introduction.md) to the [reference](spec/reference.md).
 Where the grammar and the text differ, `spec/grammar.ebnf` wins.
+
+## Conformance vectors
+
+Each vector sets environment variables, then checks the diagnostics, the active
+sinks and whether given records pass. An
+implementation conforms when it passes every vector. `conformance/schema.json`
+describes every key; every file in `conformance/vectors/` is a vector file.
+
+```yaml
+- name: LOG_LEVEL is the base of every sink
+  profile: core
+  env:
+    LOG_LEVEL: error
+    LOG_SINKS: stderr,file
+    LOG_FILE: debug
+  sink: stderr
+  cases:
+  - {channel: x, level: warning, expect: false}
+  - {channel: x, level: error,   expect: true}
+```
+
+## Contributing
+
+Vectors are written in YAML, because people read and edit them, and published
+as JSON, which every language parses the same way.
+
+1. Edit `conformance/vectors/*.yaml`. Quote values such as `off`, `on`, `yes` and `no`:
+   YAML would read them as booleans, and the lint refuses that.
+2. Run `uv run conformance/build.py` to write the JSON. uv installs PyYAML and
+   jsonschema from the script's own header. Without uv, install them with
+   `pip install --requirements-from-script conformance/build.py` (pip 26 and later)
+   or `pip install pyyaml jsonschema`, then run `python3 conformance/build.py`.
+3. Commit the YAML and the JSON together. `conformance/build.py --check` fails when
+   a JSON file is missing or out of date, or a vector breaks the schema.
+4. Add a line for implementers to `CHANGELOG.md`, under `Unreleased`.
 
 ## License
 
