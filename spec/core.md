@@ -55,6 +55,7 @@ Separators, from loosest to tightest binding:
 | `,` | items |  |
 | `=` | target from level | last top-level occurrence |
 | `\|` | multiple keys or names |  |
+| `!` (leading) | veto before a channel name | start of an item |
 | `..` | level range: min from max | inside a level: a lead, after `=`, a group default |
 
 Inside `""` the outer separators don't count. Whitespace around every token is trimmed.
@@ -74,6 +75,7 @@ Inside `""` the outer separators don't count. Whitespace around every token is t
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
+| Leading `!` | Starts a veto: before channel names. Names never start with `!` |
 | Quoted text | `\"` is a quote and `\\` a backslash; any other backslash is kept as written |
 
 ### Layout
@@ -120,7 +122,7 @@ Each source replaces the previous one; nothing merges across sources. Within one
 1. The base: `LOG_LEVEL` as an implicit first directive (a lone lead), else `warning`.
 2. `LOG_<SINK>` when set; otherwise every `LOG` section whose keys contain the sink or `*`, one directive each, in order.
 
-`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base. A directive for every sink, with rules, goes in a `*:` section of `LOG`.
+`LOG_LEVEL` holds exactly one level name, case-insensitive; anything else is `E_UNKNOWN_LEVEL` and the variable is ignored. Because the last default wins, a sink’s own lead overrides the base. A directive for every sink, with rules or vetoes, goes in a `*:` section of `LOG`.
 
 **A group’s directives** (the first source that exists):
 
@@ -208,9 +210,27 @@ In short: the most specific channel wins, then the later rule.
 
 The default applies only when no rule matches. Post-filtering follows from rule 3: `off,@audit,content=off` drops `content`, a member of `@audit`.
 
+### Vetoes
+
+A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a later rule can change it again; `!runtime` cannot be overridden. Names match as in rules: globs and quoted names. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
+
+- Several vetoes act as OR: any one drops the record.
+- Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`), and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
+- A veto that only names channels needs nothing but the channel. `mayAllow` MUST take it into account, and it MUST NOT make a filter need a record.
+
+The vetoes of a sink are those in its directives: its own and `*` sections in `LOG`, or `LOG_<SINK>`.
+
+`LOG_<SINK>` replaces the sink’s directive including its vetoes from `LOG`.
+
+|  | Rule `runtime=off` | Veto `!runtime` |
+| --- | --- | --- |
+| Overridden by a more specific rule | yes | no |
+| Can set a level | yes | no |
+| Allowed in groups | yes | no |
+
 ### Error handling
 
 - A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
-- When errors drop instead of refusing (Drop mode), an invalid item drops that item.
+- When errors drop instead of refusing (Block or Drop mode), an invalid item drops that item.
 - Invalid sections, unknown groups and recursive groups are skipped.
 - Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s and each group’s directives.

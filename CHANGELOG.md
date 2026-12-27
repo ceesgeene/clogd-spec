@@ -39,5 +39,8 @@ change the meaning of a value.
 - Level ranges `min..max`, in a lead and after `=`. `E_INVALID_LEVEL_RANGE`.
 - Lexical rules and layout: quoted channel names, comment lines, line breaks as whitespace.
   `E_UNBALANCED` and `E_MISSING_SEPARATOR`.
+- Channel vetoes `!name`: a vetoed channel never reaches the sink, whatever the rules say.
+  `E_VETO_IN_GROUP`; a veto with a level is `E_INVALID_ITEM`.
+- The Block mode: like Drop, but a sink that would lose a veto is not built.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main

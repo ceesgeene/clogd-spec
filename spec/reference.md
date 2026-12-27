@@ -8,11 +8,12 @@ Diagnostics carry a stable code, the variable and the offending text. Messages a
 
 ### What errors do
 
-A configuration with an error (an `E_` diagnostic) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer another mode, chosen in code or deployment configuration and never by a variable under the prefix:
+A configuration with an error (an `E_` diagnostic) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer two other modes, chosen in code or deployment configuration and never by a variable under the prefix:
 
+- **Block:** what is invalid is dropped with its diagnostic, but a sink is not built when it would lose a filter that keeps records out: a veto. Other errors only drop what they are about.
 - **Drop:** what is invalid is dropped with its diagnostic, and every sink is built.
 
-Refusing suits a configuration read at startup: a refused configuration stops a rollout, and running processes keep the configuration they have. Where the configuration is read per request without a health check, Drop keeps one typo from failing every request. In every mode, a refused configuration and a sink that is not built MUST be reported somewhere that does not depend on the logging being configured, such as standard error.
+Refusing suits a configuration read at startup: a refused configuration stops a rollout, and running processes keep the configuration they have. Where the configuration is read per request without a health check, Block keeps one typo from failing every request. In every mode, a refused configuration and a sink that is not built MUST be reported somewhere that does not depend on the logging being configured, such as standard error.
 
 | Code | Raised when | Effect |
 | --- | --- | --- |
@@ -20,10 +21,11 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_MISSING_SEPARATOR` | A line break inside a name or channel, or a top-level `:` followed by whitespace or the end of an item (usually a missing `;`) | Item dropped |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name; also an unknown name in a level range | Item or variable dropped |
 | `E_INVALID_LEVEL_RANGE` | A level range `min..max` has an empty end, `off`, or a max below its min | Item dropped |
-| `E_INVALID_ITEM` | An empty target, or a channel name that is quoted only in part or empty (`x"a"`, `""`) | Item dropped |
+| `E_INVALID_ITEM` | An empty target, a veto with a level, or a channel name that is quoted only in part or empty (`x"a"`, `""`) | Item dropped |
 | `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
+| `E_VETO_IN_GROUP` | A group definition contains a veto | Item dropped |
 | `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
 | `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
 | `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
@@ -50,7 +52,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: runtime, level: error,     expect: false }
 ```
 
-Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent), `on_error` (`throw` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
+Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
 ### Files, JSON and the schema
 
