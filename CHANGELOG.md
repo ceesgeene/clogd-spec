@@ -42,5 +42,9 @@ change the meaning of a value.
 - Channel vetoes `!name`: a vetoed channel never reaches the sink, whatever the rules say.
   `E_VETO_IN_GROUP`; a veto with a level is `E_INVALID_ITEM`.
 - The Block mode: like Drop, but a sink that would lose a veto is not built.
+- An optional channel hierarchy separator, set in code: `app` then also covers `app.db`.
+  Vectors may set `separator`.
+  Ancestors and globs rank by their literal prefix; globs never follow the
+  hierarchy; quoted names do. An adapter may map its logger's separator to another one.
 
 [Unreleased]: https://github.com/clogd/clogd-spec/commits/main
