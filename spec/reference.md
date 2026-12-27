@@ -16,9 +16,11 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 
 | Code | Raised when | Effect |
 | --- | --- | --- |
+| `E_UNBALANCED` | Quotes don’t balance | Parse what can be parsed |
+| `E_MISSING_SEPARATOR` | A line break inside a name or channel, or a top-level `:` followed by whitespace or the end of an item (usually a missing `;`) | Item dropped |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name; also an unknown name in a level range | Item or variable dropped |
 | `E_INVALID_LEVEL_RANGE` | A level range `min..max` has an empty end, `off`, or a max below its min | Item dropped |
-| `E_INVALID_ITEM` | An empty target | Item dropped |
+| `E_INVALID_ITEM` | An empty target, or a channel name that is quoted only in part or empty (`x"a"`, `""`) | Item dropped |
 | `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |

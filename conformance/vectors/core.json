@@ -235,6 +235,209 @@
     ]
   },
   {
+    "name": "a colon before whitespace means a missing semicolon",
+    "profile": "core",
+    "env": {
+      "LOG": "stderr: info, file: error"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_MISSING_SEPARATOR"
+    ]
+  },
+  {
+    "name": "a line break inside an item means a missing semicolon",
+    "profile": "core",
+    "env": {
+      "LOG": "stderr: info\nfile: error"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_MISSING_SEPARATOR"
+    ]
+  },
+  {
+    "name": "colons belong to channel names",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, hyper::proto=debug, app:db=info"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "hyper::proto",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "hyper",
+        "level": "debug",
+        "expect": false
+      },
+      {
+        "channel": "app:db",
+        "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "colons in channel names inside a section",
+    "profile": "core",
+    "env": {
+      "LOG": "stderr: warning, my_crate::db::pool=trace"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "my_crate::db::pool",
+        "level": "trace",
+        "expect": true
+      },
+      {
+        "channel": "my_crate::db",
+        "level": "debug",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "quoted channel names",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, \"legacy/import, v2\"=debug, \"a*\"=info, \"x: y\"=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "legacy/import, v2",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "a*",
+        "level": "info",
+        "expect": true
+      },
+      {
+        "channel": "abc",
+        "level": "info",
+        "expect": false
+      },
+      {
+        "channel": "x: y",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "a quote covers the whole channel name",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, x\"a\"=debug, \"\"=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_INVALID_ITEM",
+      "E_INVALID_ITEM"
+    ]
+  },
+  {
+    "name": "a value may span lines",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning,\n  app=debug,\n\n  app.cache=error"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "debug",
+        "expect": true
+      },
+      {
+        "channel": "app.cache",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "other",
+        "level": "info",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "comment lines",
+    "profile": "core",
+    "env": {
+      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\nfile: info"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "warning",
+        "expect": false
+      },
+      {
+        "channel": "other",
+        "level": "warning",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "comment lines leave other sinks alone",
+    "profile": "core",
+    "env": {
+      "LOG": "# sinks for production\nstderr: warning,\n  # noisy, keep it quiet\n  app=error;\n#stdout: debug\nfile: info"
+    },
+    "sink": "stdout",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "emergency",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "name": "a \"#\" outside quotes is reserved",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, app#1=debug, app #2=info"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_INVALID_ITEM",
+      "E_INVALID_ITEM"
+    ]
+  },
+  {
+    "name": "a quoted name may hold \"#\"",
+    "profile": "core",
+    "env": {
+      "LOG_STDERR": "warning, \"app#1\"=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [],
+    "cases": [
+      {
+        "channel": "app#1",
+        "level": "debug",
+        "expect": true
+      }
+    ]
+  },
+  {
     "name": "fatal is an alias of emergency",
     "profile": "core",
     "env": {
@@ -268,6 +471,19 @@
         "level": "fatal",
         "expect": false
       }
+    ]
+  },
+  {
+    "name": "unbalanced brackets or quotes",
+    "profile": "core",
+    "on_error": "drop",
+    "env": {
+      "LOG_STDERR": "info, \"app=debug"
+    },
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNBALANCED",
+      "E_INVALID_ITEM"
     ]
   },
   {
