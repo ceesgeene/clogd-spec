@@ -9,7 +9,7 @@ import "embed"
 var files embed.FS
 
 // VectorFiles lists the vector files, in name order.
-var VectorFiles = []string{"core.json", "fields.json", "patterns.json"}
+var VectorFiles = []string{"core.json", "fields.json", "patterns.json", "spans.json"}
 
 // File is one vector file: its name, such as "core.json", and its JSON.
 type File struct {

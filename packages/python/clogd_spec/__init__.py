@@ -7,7 +7,7 @@ from importlib.resources import files
 __all__ = ["VECTOR_FILES", "vectors", "schema", "grammar"]
 
 #: The vector files, in name order.
-VECTOR_FILES = ("core.json", "fields.json", "patterns.json")
+VECTOR_FILES = ("core.json", "fields.json", "patterns.json", "spans.json")
 
 
 def _read(path: str) -> str:

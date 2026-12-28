@@ -26,10 +26,10 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
 | `E_VETO_IN_GROUP` | A group definition contains a full veto (pattern items are allowed) | Item dropped |
-| `E_INVALID_FIELD_BLOCK` | A block is out of place or malformed: not `name{fields}`, empty, or `|` between blocks (`{a=1}\|{b=2}`) | Item dropped |
+| `E_INVALID_FIELD_BLOCK` | A block is out of place or malformed: not `name[span]{fields}` in that order, empty, `|` between blocks (`{a=1}\|{b=2}`, `[a\|b]`), or a span block that holds a field filter instead of a span name (`[foo=bar]`: write `{foo=bar}`) | Item dropped |
 | `E_INVALID_FIELD_FILTER` | Malformed filter, `?f` without comparison, `!?f`, `!f=x`, a comparison with a value that is not a number (`status>=high`) | Item dropped |
 | `E_INVALID_REGEX` | Pattern doesn’t compile, or leaves the RE2-compatible subset (default dialect only) | Item dropped; pattern variable ignored |
-| `E_UNSUPPORTED` | An item, block or variable needs a profile the implementation does not implement (a field block without Fields, a pattern without Patterns) | Item or variable dropped; when it is a veto, a pattern item or an include or exclude variable, the sink is not built |
+| `E_UNSUPPORTED` | An item, block or variable needs a profile the implementation does not implement (a field block without Fields, a pattern without Patterns, a span block without Spans) | Item or variable dropped; when it is a veto, a pattern item or an include or exclude variable, the sink is not built |
 | `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
 | `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
 | `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
@@ -59,7 +59,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: runtime, level: error,     expect: false }
 ```
 
-Every vector sets `profile` (`core`, `fields` or `patterns`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`). A record MAY also give a `message`, a `template` and `fields`.
+Every vector sets `profile` (`core`, `fields`, `patterns` or `spans`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`). A record MAY also give a `message`, a `template`, `fields` and `spans` (innermost first, each a `name` with optional `fields`).
 
 A runner also checks, for every vector, that loading each configuration export (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two configuration exports. For a refused configuration, the configuration exports are made from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
 

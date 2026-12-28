@@ -11,7 +11,7 @@ namespace Clogd;
 final class Spec
 {
     /** The vector files, in name order. */
-    public const VECTOR_FILES = ['core.json', 'fields.json', 'patterns.json'];
+    public const VECTOR_FILES = ['core.json', 'fields.json', 'patterns.json', 'spans.json'];
 
     /** @return array<string, string> file name => JSON text, in name order */
     public static function vectors(): array

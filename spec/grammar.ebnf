@@ -10,7 +10,7 @@
      is kept ("not found"); a line break there is not allowed
      (rule 17).
   2. Separators only count at the top level of their context: inside
-     "{ }" and '" "' the outer separators are ordinary characters.
+     "[ ]", "{ }" and '" "' the outer separators are ordinary characters.
      From loosest to tightest:
        ";"  sections            (LOG only)
        ":"  keys → directive    (first top-level occurrence; later
@@ -18,14 +18,15 @@
        ","  items / filters
        "="  target → level      (last top-level occurrence)
        "|"  multiple            (keys, names, values)
-  3. A target is its names, then at most one field block "{ }".
-     Parsers find the block by scanning back from the end of the target,
-     brace- and quote-aware. Braces have no other meaning: globs are "*"
-     and "?" only, and channel names never contain "{" or "}".
+  3. A target is its names, then at most one span block "[ ]", then at
+     most one field block "{ }", in that order. Parsers find the blocks by
+     scanning back from the end of the target, bracket- and quote-aware.
+     Brackets and braces have no other meaning: globs are "*" and "?"
+     only, and channel names never contain "[", "]", "{" or "}".
   4. Sink, group, context and level names are ASCII (ascii-name), else
      E_INVALID_NAME. They are compared case-insensitively, with "-" and
      "_" the same: my-sink, my_sink and MY-SINK are one name. Channels,
-     field names and values are UTF-8 and compared per code
+     span names, field names and values are UTF-8 and compared per code
      point, case-sensitive, without Unicode normalisation.
   5. In quoted text, \" stands for a quote and \\ for a backslash; any
      other backslash is kept as written (a regex's \. needs no doubling).
@@ -35,14 +36,14 @@
      outside it is E_INVALID_REGEX. An implementation MAY offer a native
      dialect, set in code: its engine alone decides, and the opt-in lint
      reports patterns outside the subset as W_NONPORTABLE_REGEX.
-  7. A leading "!" starts a veto: channel names or "{" follow.
+  7. A leading "!" starts a veto: channel names, "[" or "{" follow.
      Channel, sink and group names never start with "!". A leading "~" or "!~" is a pattern item
      (rule 18). Unquoted names never contain "~" or "/".
 
   Positional default:
 
   8. The lead of a directive is its first item. A lead that is a single
-     bare word (no "=", "|", "@", "{", "!", "~", quotes) is ALWAYS a default level,
+     bare word (no "=", "|", "@", "[", "{", "!", "~", quotes) is ALWAYS a default level,
      never a channel. If it is not a known level name, it is reported as
      E_UNKNOWN_LEVEL and dropped. Every other bare item is a channel.
   9. "Lead" applies per directive: each LOG section, each LOG_<SINK>,
@@ -67,7 +68,7 @@
   Vetoes and pattern variables:
 
  11. A veto drops every record of its channels (any channel when it
-     names none) that matches its field block;
+     names none) that matches its blocks (span block AND field block);
      several vetoes are OR'd. A veto names channels, never groups
      (E_INVALID_ITEM), and has no level or directive pattern. It acts after rule
      evaluation, regardless of rule specificity. Vetoes are not allowed in
@@ -135,9 +136,18 @@
      selection. It selects records and never drops them by itself.
  20. The regex suffix ("/" at the end of a directive, as in RUST_LOG) is
      removed before items are parsed: everything after the first "/"
-     outside quotes and braces, up to the end of the directive,
+     outside quotes, brackets and braces, up to the end of the directive,
      trimmed and taken literally. It is the same as a final item ~"…".
- 21. "|" never joins blocks. For OR across blocks, write several
+ 21. A span block tests every span around the record, innermost first;
+     one matching span is enough, and the filters in its braces refer to
+     that span's fields. A span block without a name, "[{…}]", tests any
+     span, as in RUST_LOG. Field blocks test only the record's own
+     fields; span fields are tested only in span blocks. Adapters supply
+     the spans; for loggers without spans they MAY derive them from
+     record data, in an implementation-defined way. Without spans, span
+     blocks never match. A span name with "=", "~" or "|" is
+     E_INVALID_FIELD_BLOCK.
+ 22. "|" never joins blocks. For OR across blocks, write several
      rules ("{a=1}=debug, {b=2}=debug"), several vetoes, or a group.
 *)
 
@@ -203,10 +213,10 @@ item            = veto
                 | target , { directive-pattern } , [ "=" , level ] ;
                                                         (* no level: "all" in a directive,
                                                            the group default in a group      *)
-veto            = "!" , names , [ field-block ]         (* drop those channels, or their
-                                                           records that match the block;
+veto            = "!" , names , [ blocks ]              (* drop those channels, or their
+                                                           records that match the blocks;
                                                            no group-ref                      *)
-                | "!" , field-block ;                   (* drop when the block matches       *)
+                | "!" , blocks ;                        (* drop when the blocks match        *)
 pattern-item    = pattern-op , item-pattern ;           (* whole sink: include / exclude     *)
 directive-pattern = pattern-op , item-pattern ;         (* this directive: template filter   *)
 pattern-op      = "~" | "!~" ;
@@ -214,9 +224,9 @@ item-pattern    = quoted | bare-item-pattern ;
 bare-item-pattern = pattern-char , { pattern-char } ;
 regex-suffix    = "/" , { suffix-char } ;               (* to the end of the directive,
                                                            taken literally                   *)
-target          = names , [ field-block ]
-                | field-block ;                         (* block only: any channel; all
-                                                           names share the block             *)
+target          = names , [ blocks ]
+                | blocks ;                              (* blocks only: any channel; names'
+                                                           all names share the blocks        *)
 names           = target-name , { "|" , target-name } ;
 target-name     = group-ref | channel ;
 channel         = name-char , { name-char }             (* exact name, or glob with * ?      *)
@@ -225,8 +235,14 @@ channel         = name-char , { name-char }             (* exact name, or glob w
 
 (* ── 4. Field filters ────────────────────────────────────────────── *)
 
+blocks          = span-block , [ field-block ]          (* both must match                   *)
+                | field-block ;
+span-block      = "[" , span-name , [ field-block ] , "]"
+                                                        (* a span around the record          *)
+                | "[" , field-block , "]" ;             (* any span                          *)
 field-block     = "{" , filter , { "," , filter } , "}" ;
                                                         (* AND; the record's own fields      *)
+span-name       = quoted | span-char , { span-char } ;  (* glob allowed                      *)
 filter          = presence | comparison | numeric | match ;
 presence        = [ "!" ] , field ;                     (* present / absent                  *)
 comparison      = [ "?" ] , field , ( "=" | "!=" ) , operand , { "|" , operand } ;
@@ -290,12 +306,13 @@ quoted          = '"' , { quoted-char | escape } , '"' ;
 escape          = "\" , ( '"' | "\" ) ;                 (* \" and \\; other backslashes are
                                                            ordinary quoted-chars             *)
 
-name-char       = ? any character except ; , = | { } " ~ / # ? ;
+name-char       = ? any character except ; , = | [ ] { } " ~ / # ? ;
                                                         (* ":" before whitespace: rule 17    *)
 pattern-char    = ? any character except whitespace and ~ / : ; , = | [ ] { } " # ? ;
 suffix-char     = ? any character except ; # ? ;        (* ";" only ends it in LOG           *)
 segment-char    = ? any character except . , = ! ~ ? < > | [ ] { } " # ? ;
 value-char      = ? any character except , | [ ] { } " # ? ;
+span-char       = ? any character except whitespace and = ~ , | [ ] { } " ! # ? ;
 quoted-char     = ? any character except " and an escape ? ;
 line-break      = ? LF or CR LF ? ;
 whitespace      = ? space or horizontal tab ? | line-break ;

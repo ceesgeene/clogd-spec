@@ -21,11 +21,11 @@ Where a logging library keeps no format string, the template is the message (see
 - `!~P` is a veto: it drops records whose template matches `P`, the same as one exclude variable.
 - All `~P` items in the sink’s directives join the sink’s include veto, together with its include variables: a record must match at least one of them. Includes from a `*:` section and from the sink’s own section are therefore OR’d.
 - Pattern items carry no level (`~P=level` is `E_INVALID_ITEM`) and MUST NOT appear in `LOG_LEVEL`.
-- Pattern items MAY appear in group definitions; `@name` adds them to the directive that references the group. Full vetoes stay forbidden there (`E_VETO_IN_GROUP`).
+- Pattern items MAY appear in group definitions; `@name` adds them to the directive that references the group. Full vetoes `![…]` stay forbidden there (`E_VETO_IN_GROUP`).
 
 **Directive patterns.** Directly after a target and its blocks, a pattern narrows that directive: `T{f=v}~P=level` applies only to records of `T` with `f=v` whose template matches `P`, and `T!~P=level` only to those whose template does not. A directive pattern selects records for the rule; it never drops them by itself. Several patterns on one directive are AND’d, and each counts as one filter in rule selection. `T~P=off` drops matching records of `T` only, where the item `!~P` drops them from the whole sink.
 
-**Rust `/regex` suffix.** For compatibility with `RUST_LOG`, a directive MAY end with `/` and a regex: everything after the first `/` outside quotes and braces, up to the end of the directive (in a single-variable configuration, the next `;`), trimmed and taken literally. It is the same as a final item `~"regex"`. Channel names therefore never contain `/`. A regex with `;`, or one that should apply next to other pattern items, is written as `~"…"`.
+**Rust `/regex` suffix.** For compatibility with `RUST_LOG`, a directive MAY end with `/` and a regex: everything after the first `/` outside quotes, brackets and braces, up to the end of the directive (in a single-variable configuration, the next `;`), trimmed and taken literally. It is the same as a final item `~"regex"`. Channel names therefore never contain `/`. A regex with `;`, or one that should apply next to other pattern items, is written as `~"…"`.
 
 ```bash
 LOG_GROUP_NOISE='!~"^Health check", !~"^Solr ping"'

@@ -4,7 +4,7 @@
 
 CLOGD is a framework-agnostic specification for configuring logging through
 environment variables: which sinks are active, and per sink a directive that
-sets levels per channel, with optional field and message filters.
+sets levels per channel, with optional field, message and span filters.
 
 ```bash
 LOG_SINKS=stderr,sentry
@@ -25,7 +25,8 @@ LOG='stderr: info, app=debug, !~"^Health check";
 ```
 
 Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,
-`hyper::proto=debug` and the `/regex` suffix mean the same). CLOGD adds sinks, level ranges, named
+`hyper::proto=debug`, the `/regex` suffix and span filters such as
+`[request{user=5}]` mean the same). CLOGD adds sinks, level ranges, named
 groups, multiple names with `|`, glob channels, field filters with regexes, vetoes and
 pattern items. Levels are OpenTelemetry severity numbers.
 
@@ -47,6 +48,7 @@ implementations; a missing profile reports `E_UNSUPPORTED`.
 | Core     | —        | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes `!name`, error handling |
 | Fields   | Core     | field blocks after a target (`app{uid=1}`), comparisons, `?`, field blocks in vetoes `!{…}` |
 | Patterns | Core     | pattern items `~P` and `!~P`, directive patterns, the `/regex` suffix, include and exclude variables |
+| Spans    | Fields   | span blocks (`[name]`, `[name{…}]`, `[{…}]`) in rules and vetoes |
 
 ## This repository
 
@@ -59,7 +61,7 @@ clogd-spec/
 │   ├── vectors/
 │   │   ├── core.yaml     the conformance vectors, one file per profile
 │   │   ├── core.json     built from the YAML; what runners read
-│   │   └── …             fields, patterns
+│   │   └── …             fields, patterns, spans
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
 ├── packages/             php/, js/, rust/, python/, java/: the language packages
@@ -123,7 +125,7 @@ for (file, json) in clogd_spec::vectors() {
 
 | Language | Packages | Status |
 | -------- | -------- | ------ |
-| PHP      | `clogd/core` | in development |
+| PHP      | `clogd/core` (Core), `clogd/extended` (Fields, Patterns, Spans) | in development |
 | Rust     | `clogd`, and `clogd-log` for the `log` crate | in development |
 | JavaScript, Python, Go, Java | — | designed |
 

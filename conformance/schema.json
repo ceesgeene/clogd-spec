@@ -26,7 +26,7 @@
       },
       "dependentRequired": { "cases": ["sink"], "effective": ["sink"] }
     },
-    "profile": { "enum": ["core", "fields", "patterns"] },
+    "profile": { "enum": ["core", "fields", "patterns", "spans"] },
     "case": {
       "type": "object",
       "required": ["channel", "level", "expect"],
@@ -37,7 +37,16 @@
         "expect": { "type": "boolean" },
         "message": { "type": "string" },
         "template": { "type": "string" },
-        "fields": { "type": "object" }
+        "fields": { "type": "object" },
+        "spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "fields": { "type": "object" } }
+          }
+        }
       }
     }
   }

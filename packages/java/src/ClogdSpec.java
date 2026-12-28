@@ -16,7 +16,7 @@ import java.util.Map;
 public final class ClogdSpec {
     /** The vector files, in name order. */
     public static final List<String> VECTOR_FILES =
-            List.of("core.json", "fields.json", "patterns.json");
+            List.of("core.json", "fields.json", "patterns.json", "spans.json");
 
     private ClogdSpec() {}
 

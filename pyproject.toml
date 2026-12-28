@@ -34,5 +34,6 @@ packages = ["packages/python/clogd_spec"]
 "conformance/vectors/core.json" = "clogd_spec/conformance/vectors/core.json"
 "conformance/vectors/fields.json" = "clogd_spec/conformance/vectors/fields.json"
 "conformance/vectors/patterns.json" = "clogd_spec/conformance/vectors/patterns.json"
+"conformance/vectors/spans.json" = "clogd_spec/conformance/vectors/spans.json"
 "conformance/schema.json" = "clogd_spec/conformance/schema.json"
 "spec/grammar.ebnf" = "clogd_spec/spec/grammar.ebnf"
