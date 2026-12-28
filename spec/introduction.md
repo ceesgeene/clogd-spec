@@ -42,7 +42,7 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 ## Profiles
 
-CLOGD has four conformance profiles: Core, which every implementation has, and the **extended profiles**, every profile besides Core (now Fields, Patterns and Spans; later profiles are extended profiles too). Each has its own chapter in this spec; diagnostics and conformance vectors for all of them are in the Reference chapter.
+CLOGD has four conformance profiles: Core, which every implementation has, and the **extended profiles**, every profile besides Core (now Fields, Patterns and Spans; later profiles are extended profiles too). Each has its own chapter in this spec; diagnostics, conformance vectors, examples and open decisions for all of them are in the Reference chapter.
 
 | Profile | Requires | Adds |
 | --- | --- | --- |
