@@ -2,10 +2,11 @@
 //! tests. Each vector file is a JSON array of vectors, as `conformance/schema.json` describes them.
 
 /// The vector files, in name order.
-pub const VECTOR_FILES: &[&str] = &["core.json"];
+pub const VECTOR_FILES: &[&str] = &["core.json", "fields.json"];
 
 const VECTORS: &[(&str, &str)] = &[
     ("core.json", include_str!("../../conformance/vectors/core.json")),
+    ("fields.json", include_str!("../../conformance/vectors/fields.json")),
 ];
 
 /// The vector files, in name order: `(file name, JSON text)`.

@@ -16,6 +16,7 @@
         "env": { "type": "object", "additionalProperties": { "type": "string" } },
         "context": { "type": "string" },
         "on_error": { "enum": ["throw", "block", "drop"], "description": "what errors do; throw when absent" },
+        "regex": { "enum": ["portable", "native"], "description": "the regex dialect; portable (the RE2-compatible subset) when absent" },
         "separator": { "type": "string", "minLength": 1 },
         "sinks": { "type": "array", "items": { "type": "string" } },
         "sink": { "type": "string" },
@@ -25,7 +26,7 @@
       },
       "dependentRequired": { "cases": ["sink"], "effective": ["sink"] }
     },
-    "profile": { "enum": ["core"] },
+    "profile": { "enum": ["core", "fields"] },
     "case": {
       "type": "object",
       "required": ["channel", "level", "expect"],
@@ -33,7 +34,9 @@
       "properties": {
         "channel": { "type": "string" },
         "level": { "type": "string" },
-        "expect": { "type": "boolean" }
+        "expect": { "type": "boolean" },
+        "message": { "type": "string" },
+        "fields": { "type": "object" }
       }
     }
   }

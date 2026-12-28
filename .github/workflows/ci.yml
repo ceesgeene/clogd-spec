@@ -50,6 +50,7 @@ jobs:
           composer.json
           conformance/schema.json
           conformance/vectors/core.json
+          conformance/vectors/fields.json
           packages/php/Spec.php
           spec/grammar.ebnf
           EOF

@@ -32,5 +32,6 @@ packages = ["packages/python/clogd_spec"]
 # The data lives at the repository root; the wheel carries it inside the package.
 [tool.hatch.build.targets.wheel.force-include]
 "conformance/vectors/core.json" = "clogd_spec/conformance/vectors/core.json"
+"conformance/vectors/fields.json" = "clogd_spec/conformance/vectors/fields.json"
 "conformance/schema.json" = "clogd_spec/conformance/schema.json"
 "spec/grammar.ebnf" = "clogd_spec/spec/grammar.ebnf"

@@ -33,7 +33,7 @@ No other variable under the prefix is read. Variables that belong to other tools
 
 Because the fixed names come first, `sinks`, `context`, `level`, `group` and `clogd` cannot be sink names (`E_RESERVED_SINK`): `LOG_LEVEL` would otherwise be both the base level and the directive of a sink `level`. `clogd` stays reserved for meta settings under `LOG_CLOGD_` in a later version.
 
-**Linting.** A variable under the prefix that nothing reads may be a typo (`LOG_STDER`). Implementations MAY offer an opt-in check that reports such variables as `W_UNKNOWN_VARIABLE`, with an ignore list for names that belong to other tools; the `clogd check` command-line tool is the intended place. Normal configuration MUST NOT report it.
+**Linting.** A variable under the prefix that nothing reads may be a typo (`LOG_STDER`). Implementations MAY offer an opt-in check that reports such variables as `W_UNKNOWN_VARIABLE`, with an ignore list for names that belong to other tools; the `clogd check` command-line tool is the intended place. The same check reports patterns outside the RE2-compatible subset as `W_NONPORTABLE_REGEX` when the native dialect is in use. Normal configuration MUST NOT report either.
 
 ### Context
 
@@ -69,15 +69,15 @@ Separators, from loosest to tightest binding:
 | --- | --- | --- |
 | `;` | sections | `LOG` only; always required between sections |
 | `:` | keys from directive | first top-level occurrence in a section; required (see Colons) |
-| `,` | items |  |
+| `,` | items, filters |  |
 | `=` | target from level | last top-level occurrence |
-| `\|` | multiple keys or names |  |
-| `!` (leading) | veto before a channel name | start of an item |
+| `\|` | multiple keys, names or values |  |
+| `!` (leading) | veto before a channel name or `{`; absence before a field | start of an item or filter |
 | `..` | level range: min from max | inside a level: a lead, after `=`, a group default |
 
-Inside `""` the outer separators don't count. Whitespace around every token is trimmed.
+Inside `{}` and `""` the outer separators don't count. Whitespace around every token is trimmed. A target is its names, then an optional field block `{…}`; parsers find the block by scanning back from the end of the target, brace- and quote-aware. `{` and `}` have no other meaning, so channel names never contain them.
 
-**Colons.** In `LOG`, the first top-level `:` of a section ends its key, and every section MUST have one (`E_SECTION_NO_KEY`). Sink and group names cannot contain a `:`, so the key always ends there. Every later `:` is part of a name: `hyper::proto=debug` and `app:db=info` are channel rules, in `LOG` and in `LOG_<SINK>` alike. One exception catches a forgotten `;`: a top-level `:` followed by whitespace or by the end of an item is `E_MISSING_SEPARATOR`, as in `stderr: info, file: error`, and the item is dropped. A `:` inside quotes is never a separator.
+**Colons.** In `LOG`, the first top-level `:` of a section ends its key, and every section MUST have one (`E_SECTION_NO_KEY`). Sink and group names cannot contain a `:`, so the key always ends there. Every later `:` is part of a name: `hyper::proto=debug` and `app:db=info` are channel rules, in `LOG` and in `LOG_<SINK>` alike. One exception catches a forgotten `;`: a top-level `:` followed by whitespace or by the end of an item is `E_MISSING_SEPARATOR`, as in `stderr: info, file: error`, and the item is dropped. A `:` inside quotes or braces is never a separator.
 
 **Quoted channel names.** A channel name MAY be quoted, `"legacy/import, v2"=debug`, to hold any character, with the escapes of quoted text. A quoted name is an exact name, never a glob: `"a*"` matches only the channel `a*`. The quotes cover the whole name (`x"a"` is `E_INVALID_ITEM`), and `""` is `E_INVALID_ITEM`. A quoted first item is not a lead: `"app:db"` alone is a channel at all levels.
 
@@ -86,15 +86,15 @@ Inside `""` the outer separators don't count. Whitespace around every token is t
 | Item | Rule |
 | --- | --- |
 | Encoding | UTF-8; matching works on Unicode code points |
-| Channels | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
+| Channels, field names, field values | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
 | Sink, group, context and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
 | Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
 | Reserved sink names | `sinks`, `context`, `level`, `group`, `clogd` |
 | Empty variables | An empty value counts as unset |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
-| Leading `!` | Starts a veto: before channel names. Names never start with `!` |
-| Quoted text | `\"` is a quote and `\\` a backslash; any other backslash is kept as written |
+| Leading `!` | Starts a veto: before channel names or `{`. Names never start with `!` |
+| Quoted text | `\"` is a quote and `\\` a backslash; any other backslash is kept as written, so a regex’s `\.` needs no doubling |
 
 ### Layout
 
@@ -102,7 +102,7 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 
 1. Sections are always separated by `;`. Empty sections and a trailing `;` are allowed.
 2. A line break counts as whitespace; indentation and line layout have no meaning.
-3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name with `#` is quoted (`"app#1"`). This keeps room for end-of-line comments in a later version.
+3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name or field value with `#` is quoted (`"app#1"`, `{color="#fff"}`). This keeps room for end-of-line comments in a later version.
 4. Empty items are ignored, so trailing commas are allowed.
 5. A forgotten comma or `;` is reported as `E_MISSING_SEPARATOR` (a line break inside a name, or a top-level `:` followed by whitespace inside a directive) instead of silently creating a channel such as `notice runtime`.
 
@@ -115,8 +115,10 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 
 stderr:
     notice,
-    # a ":" inside quotes is not a separator
-    "legacy:import"=debug,
+    {uid=1}=debug,
+    {roles=admin}=debug,
+    # a ":" inside quotes or brackets is not a separator
+    runtime{request_uri=~"^/admin:edit"}=debug,
     ;
 
 sentry: error, runtime|plugin_*=warning;
@@ -130,6 +132,16 @@ Implementations MUST implement these rules themselves rather than rely on a plat
 - `*` matches any run of characters, including none.
 - `?` matches exactly one character.
 - `/` and `.` have no special meaning. Matching is anchored at both ends and case-sensitive.
+
+### Regular expressions
+
+Patterns in `=~` and `!~` use the RE2-compatible subset by default, so a pattern behaves the same in every language. The subset is what RE2 and PCRE both read the same way: no lookaround, backreferences, atomic groups, possessive quantifiers, recursion or conditionals, and no class operators (`&&`, `--`, `~~` inside `[…]`) or `\<` and `\>` escapes, which some engines accept with a different meaning. A pattern outside it is `E_INVALID_REGEX`.
+
+An implementation MAY offer a native dialect, set in code like the error mode, never by a variable. With it, the implementation does not check the subset: the language’s own engine decides, and only a pattern the engine refuses is `E_INVALID_REGEX`. A configuration that uses it may then mean something else, or nothing, in another language. Its `lint()` SHOULD still report patterns outside the subset as `W_NONPORTABLE_REGEX`. In the native dialect a backtracking engine (PCRE, V8, Python’s `re`, Java) can be slow on nested quantifiers such as `(a+)+$`; patterns come from whoever sets the environment, so this is a performance risk, not a security boundary. Vectors run in the default dialect unless they set `regex: native`.
+
+- Patterns are written bare: no delimiters, no trailing flags. Flags go inline: `(?i)`, `(?s)`, `(?m)`.
+- Matching is unanchored; write `^` and `$` where needed.
+- Backreferences, lookahead, lookbehind, possessive quantifiers and atomic groups are not allowed. Implementations MUST reject them with `E_INVALID_REGEX`, even when their native engine supports them.
 
 ## Resolution
 
@@ -187,7 +199,7 @@ Implementations decide in two steps, so a logger can skip a record before doing 
 - `mayAllow(channel, level)` runs as early as the logger allows, with only the channel and the level.
 - `allows(record)` runs on the record and gives the final answer.
 
-`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. With only channel rules, both give the same answer. The names are informative: implementations follow their language’s naming.
+`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. A rule that looks at the record’s content, such as a field filter, makes `mayAllow` pass and leaves the answer to `allows`. The names are informative: implementations follow their language’s naming.
 
 ### Levels
 
@@ -246,20 +258,23 @@ With separator `.`, `warning, orders=debug, orders.legacy=error` logs `orders.pa
 
 The first criterion that separates two matching rules decides:
 
-1. Exact channel beats any other match.
-2. Among ancestors (with a hierarchy separator) and globs, a longer literal prefix beats a shorter: the characters before the first `*` or `?`, or an ancestor’s whole name. On a tie, more literal characters beat fewer (`*` and `?` don’t count), and then an ancestor beats a glob. So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
-3. Later definition beats earlier (after concatenation).
+1. A rule with conditions (field filters) beats any rule without.
+2. Exact channel beats any other match; a rule without a channel name comes last.
+3. Among ancestors (with a hierarchy separator) and globs, a longer literal prefix beats a shorter: the characters before the first `*` or `?`, or an ancestor’s whole name. On a tie, more literal characters beat fewer (`*` and `?` don’t count), and then an ancestor beats a glob. So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
+4. More filters beats fewer: the filters of the field block.
+5. Later definition beats earlier (after concatenation).
 
-In short: the most specific channel wins, then the later rule.
+In short: a rule that looks at the record’s content (a field filter) beats any rule that only names a channel. Within each kind, the most specific channel wins, then the most filters, then the later rule.
 
-The default applies only when no rule matches. Post-filtering follows from rule 3: `off,@audit,content=off` drops `content`, a member of `@audit`.
+The default applies only when no rule matches. Post-filtering follows from rule 5: `off,@audit,content=off` drops `content`, a member of `@audit`.
 
 ### Vetoes
 
-A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a later rule can change it again; `!runtime` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
+A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a filtered rule such as `*{request_id=abc}=debug` can still pass a `runtime` record; `!runtime` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
 
 - Several vetoes act as OR: any one drops the record.
 - Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`), and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
+- With the Fields profile, a veto MAY add a field block after its names, or have only a field block; it then drops only the records that match it: `!app{uid=1}`, `!{status>=500}` (see the Fields chapter).
 - A veto that only names channels needs nothing but the channel. `mayAllow` MUST take it into account, and it MUST NOT make a filter need a record.
 
 The vetoes of a sink are those in its directives: its own and `*` sections in `LOG`, or `LOG_<SINK>`.
@@ -275,6 +290,6 @@ The vetoes of a sink are those in its directives: its own and `*` sections in `L
 ### Error handling
 
 - A configuration is checked when it is loaded. An error refuses it by default (see What errors do); a process that is already running keeps the configuration it has, so a bad value never stops logging that works.
-- When errors drop instead of refusing (Block or Drop mode), an invalid item drops that item.
+- When errors drop instead of refusing (Block or Drop mode), an invalid item, block or filter drops that item. A broken filter never widens a rule.
 - Invalid sections, unknown groups and recursive groups are skipped.
 - Every problem MUST be reported as a diagnostic (see Diagnostics in the Reference chapter). Implementations SHOULD also expose each sink’s and each group’s directives.

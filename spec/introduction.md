@@ -2,7 +2,7 @@
 
 ## Overview
 
-CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink a directive that sets levels per channel. Directives support named groups, multiple names with `|`, glob channels and vetoes. See [Background](#background) for the motivation, prior art and related standards.
+CLOGD (Compact Log Directives) is a framework-agnostic specification for configuring logging through environment variables: which sinks are active, and per sink a directive that sets levels per channel, with optional field filters. Directives support named groups, multiple names with `|`, glob channels, field filters with regexes and vetoes. See [Background](#background) for the motivation, prior art and related standards.
 
 **Version:** 0.2.0-draft. Implementations declare the spec version they implement.
 
@@ -12,7 +12,7 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **In scope:** variable names, grammar, resolution, matching semantics, diagnostic codes and conformance tests.
 
-**Out of scope (implementation-defined):** which sinks exist, the meaning of sink options, and how records are produced.
+**Out of scope (implementation-defined):** which sinks exist, the meaning of sink options, how records are produced, and how namespaced field paths map onto a logging library’s record.
 
 **Channel:** the name of the logger a record comes from. Loggers call it a channel (Monolog), a logger name (Python, Java), a target (Rust’s `log` and `tracing`, by default the module path), a category (.NET) or a namespace (npm’s `debug`). For loggers without one, the adapter can expose an attribute as the channel, or give records a default channel (see Missing channels). A record without a channel has the default channel, or the empty channel when none is set. Some frameworks use “channel” for a log destination; in CLOGD that is a sink.
 
@@ -28,13 +28,13 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **Why environment variables.** They need no file to ship, mount or template, and every platform sets them: container orchestrators, process managers, CI pipelines, hosting panels. One build runs in every stage, and changing what a stage logs takes a restart, not a release. A single command can override them for one run (`LOG_STDERR=debug ./console import`), which makes them easy for debugging. They also read the same in every language, so operators learn one syntax for the whole platform.
 
-**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` and module paths such as `hyper::proto=debug` mean the same. CLOGD adds sinks, level ranges, named groups, multiple names with `|`, glob channels and vetoes.
+**Relation to `RUST_LOG`.** The grammar is inspired by `RUST_LOG` and partly compatible with it: simple values such as `info,my_crate=debug` and module paths such as `hyper::proto=debug` mean the same. CLOGD adds sinks, level ranges, named groups, multiple names with `|`, glob channels, field filters with regexes and vetoes.
 
 **The twelve-factor app.** [Factor III](https://12factor.net/config) keeps configuration in the environment, so one build runs in every stage and only the variables change; CLOGD is configuration of that kind. [Factor XI](https://12factor.net/logs) treats logs as event streams: the application writes to stdout and the platform routes them. CLOGD fits that model too. With stdout as the only sink, it still sets levels per channel and filters at the source, which means less noise and lower ingest cost. Some sinks are in-process by nature, such as an error tracker’s SDK or an audit table; for those, CLOGD keeps the routing in the environment instead of in code.
 
 **OpenTelemetry.** CLOGD complements OpenTelemetry and does not compete with it. OpenTelemetry’s [environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) choose exporters, not routes: `OTEL_LOGS_EXPORTER` names the logs exporter (`otlp`, `console` or `none`), and `OTEL_LOG_LEVEL` sets the level of the SDK’s own internal logger, not of application logs. Its [declarative configuration](https://opentelemetry.io/blog/2026/stable-declarative-config/), pointed to by `OTEL_CONFIG_FILE`, configures SDK pipelines from a YAML file, without a directive language per channel. The OpenTelemetry Collector filters and routes after export, once records have left the process; CLOGD decides inside the process, before a record reaches a sink. They combine: an OTLP exporter can be one CLOGD sink and CLOGD levels are OpenTelemetry severity numbers (1–24).
 
-**Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels. That is why the Core profile exists: channel levels, groups and contexts cover most needs, Core is small enough to implement from this spec and its vectors, and it costs nothing it does not use. Extended profiles add what only some applications need, and only those applications pay for it.
+**Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels, and fields are read only when a rule asks for them. That is why the Core profile exists: channel levels, groups and contexts cover most needs, Core is small enough to implement from this spec and its vectors, and it costs nothing it does not use. The extended profiles add field filters, and only applications that need them pay for them.
 
 **How it is made.** The specification comes first and is the reference. Shared conformance vectors, published as JSON, test every implementation the same way, and implementations in several languages keep the design honest.
 
@@ -42,11 +42,12 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 ## Profiles
 
-CLOGD has conformance profiles: Core, which every implementation has, and the **extended profiles**, every profile besides Core. Each has its own chapter in this spec; diagnostics and conformance vectors for all of them are in the Reference chapter.
+CLOGD has two conformance profiles: Core, which every implementation has, and the **extended profiles**, every profile besides Core (now Fields; later profiles are extended profiles too). Each has its own chapter in this spec; diagnostics and conformance vectors for all of them are in the Reference chapter.
 
 | Profile | Requires | Adds |
 | --- | --- | --- |
 | Core | — | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes !name, error handling |
+| Fields | Core | field blocks after a target (`app{uid=1}`), comparisons, `?`, field blocks in vetoes `!{…}` |
 
 - An implementation MUST implement Core and declares which extended profiles it implements.
 - The grammar is the same for every profile: every implementation parses the full grammar, so a value never parses differently between implementations; it can only mean less.

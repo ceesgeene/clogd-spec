@@ -23,7 +23,7 @@ SCHEMA = json.loads((ROOT / "conformance" / "schema.json").read_text())
 
 
 def lint(node, path):
-    """YAML 1.1 reads bare off/on/yes/no as booleans: only `expect` may hold one."""
+    """YAML 1.1 reads bare off/on/yes/no as booleans: only `expect` and record fields may hold one."""
     errors = []
     if isinstance(node, dict):
         for key, value in node.items():
@@ -31,7 +31,7 @@ def lint(node, path):
     elif isinstance(node, list):
         for i, value in enumerate(node):
             errors += lint(value, f"{path}[{i}]")
-    elif isinstance(node, bool) and not path.endswith(".expect"):
+    elif isinstance(node, bool) and not (path.endswith(".expect") or ".fields." in path):
         errors.append(f"{path}: {node!r} is a boolean; quote it")
     return errors
 

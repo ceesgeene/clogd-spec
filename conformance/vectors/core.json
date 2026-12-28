@@ -154,6 +154,45 @@
     ]
   },
   {
+    "name": "unsupported field block is dropped, unsupported veto stops the sink",
+    "profile": "core",
+    "on_error": "block",
+    "implements": [
+      "core"
+    ],
+    "env": {
+      "LOG_SINKS": "stderr,file",
+      "LOG_STDERR": "warning, app=info, app{uid=1}=debug",
+      "LOG_FILE": "info, !{uid=1}"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNSUPPORTED",
+      "E_UNSUPPORTED"
+    ],
+    "cases": [
+      {
+        "channel": "app",
+        "level": "info",
+        "fields": {
+          "uid": 1
+        },
+        "expect": true
+      },
+      {
+        "channel": "app",
+        "level": "debug",
+        "fields": {
+          "uid": 1
+        },
+        "expect": false
+      }
+    ]
+  },
+  {
     "name": "level range splits stdout and stderr",
     "profile": "core",
     "env": {
@@ -535,6 +574,34 @@
       {
         "channel": "cron",
         "level": "info",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "name": "under drop, an unsupported veto is dropped too",
+    "profile": "core",
+    "implements": [
+      "core"
+    ],
+    "on_error": "drop",
+    "env": {
+      "LOG_STDERR": "info, !{uid=1}"
+    },
+    "sinks": [
+      "stderr"
+    ],
+    "sink": "stderr",
+    "diagnostics": [
+      "E_UNSUPPORTED"
+    ],
+    "cases": [
+      {
+        "channel": "runtime",
+        "level": "info",
+        "fields": {
+          "uid": 1
+        },
         "expect": true
       }
     ]

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 /** The vector files, in name order. */
-export const VECTOR_FILES = Object.freeze(['core.json']);
+export const VECTOR_FILES = Object.freeze(['core.json', 'fields.json']);
 
 /** The vector files, in name order: file name => JSON text. */
 export function vectors() {
