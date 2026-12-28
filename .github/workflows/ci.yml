@@ -51,6 +51,7 @@ jobs:
           conformance/schema.json
           conformance/vectors/core.json
           conformance/vectors/fields.json
+          conformance/vectors/patterns.json
           packages/php/Spec.php
           spec/grammar.ebnf
           EOF

@@ -10,7 +10,7 @@ Diagnostics carry a stable code, the variable and the offending text. Messages a
 
 A configuration with an error (an `E_` diagnostic, `E_UNSUPPORTED` included) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer two other modes, chosen in code or deployment configuration and never by a variable under the prefix:
 
-- **Block:** what is invalid is dropped with its diagnostic, but a sink is not built when it would lose a filter that keeps records out: a veto. Other errors only drop what they are about.
+- **Block:** what is invalid is dropped with its diagnostic, but a sink is not built when it would lose a filter that keeps records out: a veto, a pattern item, the `/regex` suffix, or an include or exclude variable. A global include or exclude variable stops every sink. Other errors only drop what they are about.
 - **Drop:** what is invalid is dropped with its diagnostic, and every sink is built.
 
 Refusing suits a configuration read at startup: a refused configuration stops a rollout, and running processes keep the configuration they have. Where the configuration is read per request without a health check, Block keeps one typo from failing every request. In every mode, a refused configuration and a sink that is not built MUST be reported somewhere that does not depend on the logging being configured, such as standard error.
@@ -21,19 +21,19 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_MISSING_SEPARATOR` | A line break inside a name, channel or unquoted value, or a top-level `:` followed by whitespace or the end of an item (usually a missing `;`) | Item dropped |
 | `E_UNKNOWN_LEVEL` | A bare lead word, the level after `=`, or `LOG_LEVEL` is not a known level name; also an unknown name in a level range | Item or variable dropped |
 | `E_INVALID_LEVEL_RANGE` | A level range `min..max` has an empty end, `off`, or a max below its min | Item dropped |
-| `E_INVALID_ITEM` | An empty target, a veto with a level, or a channel name that is quoted only in part or empty (`x"a"`, `""`) | Item dropped |
+| `E_INVALID_ITEM` | An empty target, a veto or pattern item with a level, or a channel name that is quoted only in part or empty (`x"a"`, `""`) | Item dropped |
 | `E_EMPTY_NAME` | An empty name between `\|` | Name dropped |
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
-| `E_VETO_IN_GROUP` | A group definition contains a veto | Item dropped |
+| `E_VETO_IN_GROUP` | A group definition contains a full veto (pattern items are allowed) | Item dropped |
 | `E_INVALID_FIELD_BLOCK` | A block is out of place or malformed: not `name{fields}`, empty, or `|` between blocks (`{a=1}\|{b=2}`) | Item dropped |
 | `E_INVALID_FIELD_FILTER` | Malformed filter, `?f` without comparison, `!?f`, `!f=x`, a comparison with a value that is not a number (`status>=high`) | Item dropped |
-| `E_INVALID_REGEX` | Pattern doesn’t compile, or leaves the RE2-compatible subset (default dialect only) | Item dropped |
-| `E_UNSUPPORTED` | An item, block or variable needs a profile the implementation does not implement (a field block without Fields) | Item or variable dropped; when it is a veto, the sink is not built |
+| `E_INVALID_REGEX` | Pattern doesn’t compile, or leaves the RE2-compatible subset (default dialect only) | Item dropped; pattern variable ignored |
+| `E_UNSUPPORTED` | An item, block or variable needs a profile the implementation does not implement (a field block without Fields, a pattern without Patterns) | Item or variable dropped; when it is a veto, a pattern item or an include or exclude variable, the sink is not built |
 | `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
 | `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
 | `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
-| `E_RESERVED_SINK` | A sink is named `sinks`, `context`, `level`, `group` or `clogd` | Sink skipped |
+| `E_RESERVED_SINK` | A sink is named `sinks`, `context`, `level`, `group`, `include`, `exclude` or `clogd`, or its name starts with `include_` or `exclude_` | Sink skipped |
 | `E_INVALID_NAME` | A sink, group, context or level name is not ASCII letters and digits, starting with a letter, with single - or \_ between them | Sink or section skipped; group reference dropped; no context |
 | `W_UNKNOWN_SINK` | An active sink isn’t provided by the implementation | Sink skipped |
 | `W_UNKNOWN_VARIABLE` | Opt-in lint only: a variable under the prefix that nothing reads | Reported by the lint; never during normal configuration |
@@ -59,7 +59,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: runtime, level: error,     expect: false }
 ```
 
-Every vector sets `profile` (`core` or `fields`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`). A record MAY also give a `message` and `fields`.
+Every vector sets `profile` (`core`, `fields` or `patterns`). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`). A record MAY also give a `message`, a `template` and `fields`.
 
 A runner also checks, for every vector, that loading each configuration export (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two configuration exports. For a refused configuration, the configuration exports are made from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
 

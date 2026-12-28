@@ -26,7 +26,7 @@
       },
       "dependentRequired": { "cases": ["sink"], "effective": ["sink"] }
     },
-    "profile": { "enum": ["core", "fields"] },
+    "profile": { "enum": ["core", "fields", "patterns"] },
     "case": {
       "type": "object",
       "required": ["channel", "level", "expect"],
@@ -36,6 +36,7 @@
         "level": { "type": "string" },
         "expect": { "type": "boolean" },
         "message": { "type": "string" },
+        "template": { "type": "string" },
         "fields": { "type": "object" }
       }
     }

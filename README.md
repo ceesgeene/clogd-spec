@@ -4,29 +4,30 @@
 
 CLOGD is a framework-agnostic specification for configuring logging through
 environment variables: which sinks are active, and per sink a directive that
-sets levels per channel, with optional field filters.
+sets levels per channel, with optional field and message filters.
 
 ```bash
 LOG_SINKS=stderr,sentry
-LOG_STDERR='info, app=debug'
+LOG_STDERR='info, app=debug, !~"^Health check"'
 LOG_SENTRY='error, !runtime{type=deprecation}'
 ```
 
 - `LOG_SINKS` turns on two sinks.
-- stderr gets `info` and up, and `debug` and up for the `app` channel.
+- stderr gets `info` and up, `debug` and up for the `app` channel, and never a
+  record whose message template starts with "Health check".
 - Sentry gets `error` and up, except deprecations from the `runtime` channel.
 
 The same configuration fits in one variable, one section per sink:
 
 ```bash
-LOG='stderr: info, app=debug;
+LOG='stderr: info, app=debug, !~"^Health check";
      sentry: error, !runtime{type=deprecation}'
 ```
 
-Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug` and
-`hyper::proto=debug` mean the same). CLOGD adds sinks, level ranges, named
-groups, multiple names with `|`, glob channels, field filters with regexes and
-vetoes. Levels are OpenTelemetry severity numbers.
+Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,
+`hyper::proto=debug` and the `/regex` suffix mean the same). CLOGD adds sinks, level ranges, named
+groups, multiple names with `|`, glob channels, field filters with regexes, vetoes and
+pattern items. Levels are OpenTelemetry severity numbers.
 
 > **Status:** 0.2.0-draft. The syntax may still change.
 
@@ -45,6 +46,7 @@ implementations; a missing profile reports `E_UNSUPPORTED`.
 | -------- | -------- | ---- |
 | Core     | —        | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes `!name`, error handling |
 | Fields   | Core     | field blocks after a target (`app{uid=1}`), comparisons, `?`, field blocks in vetoes `!{…}` |
+| Patterns | Core     | pattern items `~P` and `!~P`, directive patterns, the `/regex` suffix, include and exclude variables |
 
 ## This repository
 
@@ -57,7 +59,7 @@ clogd-spec/
 │   ├── vectors/
 │   │   ├── core.yaml     the conformance vectors, one file per profile
 │   │   ├── core.json     built from the YAML; what runners read
-│   │   └── …             fields
+│   │   └── …             fields, patterns
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
 ├── packages/             php/, js/, rust/, python/, java/: the language packages

@@ -15,6 +15,9 @@ All variables share a prefix. The default prefix is `LOG_`; implementations MAY 
 | `LOG_LEVEL` | Base level for every sink; a single level name | `warning` |
 | `LOG_<SINK>` | Directive for one sink; replaces everything else for that sink. `off` switches the sink off entirely | `LOG_STDERR='info,cron=off'`, `LOG_SENTRY=off` |
 | `LOG_GROUP_<NAME>` | Group definition, same grammar as a directive | `LOG_GROUP_AUDIT='info,user,content,system'` |
+| `LOG_EXCLUDE[_<NAME>]` | Global message pattern; each one is a veto on the `template` | `LOG_EXCLUDE_DEPRECATIONS='^Deprecated'` |
+| `LOG_INCLUDE[_<NAME>]` | Global message pattern; a record must match one of them | `LOG_INCLUDE_ERRORS='(?i)error'` |
+| `LOG_<SINK>_EXCLUDE[_<NAME>]`, `_INCLUDE[_<NAME>]` | The same, for one sink | `LOG_SENTRY_INCLUDE_TIMEOUTS='(?i)timeout'` |
 | `LOG_<SINK>_<OPTION>` | Sink option; read only for options the sink declares, value implementation-defined | `LOG_STDERR_FORMAT=json` |
 
 Sinks are identifiers. Which sinks exist, which options each one declares, and what those options mean is implementation-defined; this spec only defines how option variables are named and read. An implementation MAY provide a family of sinks by a pattern, such as `file_*`, so the environment can add sinks of one kind without a change in code; each active sink still has a name of its own, and a reserved word never becomes a sink. `<SINK>` and `<NAME>` map to variable names as described under Lexical rules.
@@ -28,10 +31,11 @@ Implementations MUST read the configuration once, at configuration time, by look
 1. Fixed names: `LOG`, `LOG_LEVEL`, `LOG_CONTEXT`, `LOG_SINKS` and, when a context is set, `LOG_SINKS_<CONTEXT>`.
 2. For each active sink: `LOG_<SINK>`, and `LOG_<SINK>_<OPTION>` for each option the sink declares.
 3. For each group referenced as `@name`, also inside other groups: `LOG_GROUP_<NAME>`.
+4. Pattern variables, the only names found by prefix: `LOG_EXCLUDE`, `LOG_INCLUDE` and every name starting with `LOG_EXCLUDE_` or `LOG_INCLUDE_`; for each active sink, `LOG_<SINK>_EXCLUDE`, `LOG_<SINK>_INCLUDE` and every name starting with `LOG_<SINK>_EXCLUDE_` or `LOG_<SINK>_INCLUDE_`.
 
 No other variable under the prefix is read. Variables that belong to other tools, such as Laravel’s `LOG_CHANNEL` or Spring’s `LOG_PATH`, need no configuration and cause no diagnostics, and neither does an option the sink does not declare.
 
-Because the fixed names come first, `sinks`, `context`, `level`, `group` and `clogd` cannot be sink names (`E_RESERVED_SINK`): `LOG_LEVEL` would otherwise be both the base level and the directive of a sink `level`. `clogd` stays reserved for meta settings under `LOG_CLOGD_` in a later version.
+Because the fixed names and pattern prefixes come first, `sinks`, `context`, `level`, `group`, `include`, `exclude` and `clogd` cannot be sink names, and neither can names starting with `include_` or `exclude_` (`E_RESERVED_SINK`): `LOG_LEVEL` would otherwise be both the base level and the directive of a sink `level`. Sink options cannot be named `INCLUDE` or `EXCLUDE`, or start with `INCLUDE_` or `EXCLUDE_`. `clogd` stays reserved for meta settings under `LOG_CLOGD_` in a later version.
 
 **Linting.** A variable under the prefix that nothing reads may be a typo (`LOG_STDER`). Implementations MAY offer an opt-in check that reports such variables as `W_UNKNOWN_VARIABLE`, with an ignore list for names that belong to other tools; the `clogd check` command-line tool is the intended place. The same check reports patterns outside the RE2-compatible subset as `W_NONPORTABLE_REGEX` when the native dialect is in use. Normal configuration MUST NOT report either.
 
@@ -73,6 +77,8 @@ Separators, from loosest to tightest binding:
 | `=` | target from level | last top-level occurrence |
 | `\|` | multiple keys, names or values |  |
 | `!` (leading) | veto before a channel name or `{`; absence before a field | start of an item or filter |
+| `~` / `!~` | pattern (regex on template) | start of an item: for the whole sink; after a target: for that directive |
+| `/` | Rust regex suffix | first top-level occurrence; runs to the end of the directive |
 | `..` | level range: min from max | inside a level: a lead, after `=`, a group default |
 
 Inside `{}` and `""` the outer separators don't count. Whitespace around every token is trimmed. A target is its names, then an optional field block `{…}`; parsers find the block by scanning back from the end of the target, brace- and quote-aware. `{` and `}` have no other meaning, so channel names never contain them.
@@ -89,12 +95,14 @@ Inside `{}` and `""` the outer separators don't count. Whitespace around every t
 | Channels, field names, field values | UTF-8, case-sensitive, compared per code point without Unicode normalisation |
 | Sink, group, context and level names | ASCII: letters and digits, starting with a letter, with single `-` or `_` between them (not at the end, never two in a row); otherwise `E_INVALID_NAME`. Compared case-insensitively, with `-` and `_` the same: `my-sink`, `my_sink` and `MY-SINK` are one sink |
 | Variable names | Compared in uppercase. `<SINK>` and `<NAME>` in upper snake case: letters uppercased, `-` becomes `_` (`my-sink` → `LOG_MY_SINK`) |
-| Reserved sink names | `sinks`, `context`, `level`, `group`, `clogd` |
-| Empty variables | An empty value counts as unset |
+| Reserved sink names | `sinks`, `context`, `level`, `group`, `include`, `exclude`, `clogd` |
+| Empty variables | An empty value counts as unset, except for pattern variables (`INCLUDE`/`EXCLUDE`, named or not): there an empty value disables the pattern and overrides defaults |
 | Lead | The first item of a directive; a single bare word there is always a default level, never a channel. Every other bare item is a channel |
 | Directives | The lead rule applies per directive: each section, each variable value. Sinks and groups have a list of directives; their parsed item lists are concatenated, never raw strings |
 | Leading `!` | Starts a veto: before channel names or `{`. Names never start with `!` |
 | Quoted text | `\"` is a quote and `\\` a backslash; any other backslash is kept as written, so a regex’s `\.` needs no doubling |
+| Leading `~` | Reserved for pattern items. Unquoted names never start with `~` and never contain `/` |
+| Bare patterns | End at whitespace or at any of `~ / : = , ; \| [ ] { } "`; a pattern with any of these is quoted |
 
 ### Layout
 
@@ -102,7 +110,7 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 
 1. Sections are always separated by `;`. Empty sections and a trailing `;` are allowed.
 2. A line break counts as whitespace; indentation and line layout have no meaning.
-3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name or field value with `#` is quoted (`"app#1"`, `{color="#fff"}`). This keeps room for end-of-line comments in a later version.
+3. A line whose first non-whitespace character is `#` is a comment. Anywhere else outside quotes, `#` is reserved and gives `E_INVALID_ITEM`: a channel name or field value with `#` is quoted (`"app#1"`, `{color="#fff"}`), and a regex with `#` is a quoted pattern (`~"#\d+"`) rather than a `/regex` suffix. This keeps room for end-of-line comments in a later version.
 4. Empty items are ignored, so trailing commas are allowed.
 5. A forgotten comma or `;` is reported as `E_MISSING_SEPARATOR` (a line break inside a name, or a top-level `:` followed by whitespace inside a directive) instead of silently creating a channel such as `notice runtime`.
 
@@ -111,7 +119,8 @@ Values may span several lines, so the same syntax works in a file, a YAML litera
 @audit: info, user, content, system;
 @noise: off, not found, access denied, cron;
 
-*: @noise;
+*: @noise,
+   !~"^Deprecated";
 
 stderr:
     notice,
@@ -135,7 +144,7 @@ Implementations MUST implement these rules themselves rather than rely on a plat
 
 ### Regular expressions
 
-Patterns in `=~` and `!~` use the RE2-compatible subset by default, so a pattern behaves the same in every language. The subset is what RE2 and PCRE both read the same way: no lookaround, backreferences, atomic groups, possessive quantifiers, recursion or conditionals, and no class operators (`&&`, `--`, `~~` inside `[…]`) or `\<` and `\>` escapes, which some engines accept with a different meaning. A pattern outside it is `E_INVALID_REGEX`.
+Patterns in `=~`, `!~`, pattern items, directive patterns, the `/regex` suffix and the `INCLUDE`/`EXCLUDE` variables use the RE2-compatible subset by default, so a pattern behaves the same in every language. The subset is what RE2 and PCRE both read the same way: no lookaround, backreferences, atomic groups, possessive quantifiers, recursion or conditionals, and no class operators (`&&`, `--`, `~~` inside `[…]`) or `\<` and `\>` escapes, which some engines accept with a different meaning. A pattern outside it is `E_INVALID_REGEX`.
 
 An implementation MAY offer a native dialect, set in code like the error mode, never by a variable. With it, the implementation does not check the subset: the language’s own engine decides, and only a pattern the engine refuses is `E_INVALID_REGEX`. A configuration that uses it may then mean something else, or nothing, in another language. Its `lint()` SHOULD still report patterns outside the subset as `W_NONPORTABLE_REGEX`. In the native dialect a backtracking engine (PCRE, V8, Python’s `re`, Java) can be slow on nested quantifiers such as `(a+)+$`; patterns come from whoever sets the environment, so this is a performance risk, not a security boundary. Vectors run in the default dialect unless they set `regex: native`.
 
@@ -184,8 +193,8 @@ Concatenation works as layering: implementations join the parsed item lists of e
 
 **From a map, and back.** An implementation MAY take the variables from a map instead of the process environment (for example `builder().build(env)`), with the same names and rules. It SHOULD export the configuration back as variables in three configuration exports, each with prefix, from one export object (for example `config.exportEnv().effective()`). Loaded again with the same settings in code and the same defaults, each builds the same configuration:
 
-- `effective`: the variables that took effect, exactly as written. Names that were unset or never read do not.
-- `expanded`: one variable per thing, without `LOG` and `LOG_LEVEL`. `LOG_<SINK>` for every active sink and `LOG_GROUP_<NAME>` for every referenced group hold the list’s last lead followed by all its items in order; `LOG_SINKS` is written when `LOG` sections named the sinks; options and context stay as they are.
+- `effective`: the variables that took effect, exactly as written. Empty pattern variables stay; names that were unset or never read do not.
+- `expanded`: one variable per thing, without `LOG` and `LOG_LEVEL`. `LOG_<SINK>` for every active sink and `LOG_GROUP_<NAME>` for every referenced group hold the list’s last lead followed by all its items in order (a `/regex` suffix becomes `~"regex"`); `LOG_SINKS` is written when `LOG` sections named the sinks; options, patterns and context stay as they are.
 - `compact`: the `expanded` configuration export with sink and group directives folded into `LOG` sections, except where a default exists for that variable, because the default would replace the section again on loading. `LOG_SINKS` goes when the sections name exactly the active sinks.
 
 These maps hold secrets as given; do not log them. Implementations SHOULD also offer each configuration export with the values of secret options masked (for example `exportEnv().redacted()`), for showing a configuration to people. Names follow each language’s casing (`export_env().effective()`, `ExportEnv().Effective()`); idiomatic aliases MAY be added.
@@ -199,7 +208,7 @@ Implementations decide in two steps, so a logger can skip a record before doing 
 - `mayAllow(channel, level)` runs as early as the logger allows, with only the channel and the level.
 - `allows(record)` runs on the record and gives the final answer.
 
-`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. A rule that looks at the record’s content, such as a field filter, makes `mayAllow` pass and leaves the answer to `allows`. The names are informative: implementations follow their language’s naming.
+`mayAllow` MUST NOT return false for a channel and level that `allows` could pass. A rule that looks at the record’s content, such as a field filter or a pattern, makes `mayAllow` pass and leaves the answer to `allows`. The names are informative: implementations follow their language’s naming.
 
 ### Levels
 
@@ -258,13 +267,24 @@ With separator `.`, `warning, orders=debug, orders.legacy=error` logs `orders.pa
 
 The first criterion that separates two matching rules decides:
 
-1. A rule with conditions (field filters) beats any rule without.
+1. A rule with conditions (field filters or directive patterns) beats any rule without.
 2. Exact channel beats any other match; a rule without a channel name comes last.
 3. Among ancestors (with a hierarchy separator) and globs, a longer literal prefix beats a shorter: the characters before the first `*` or `?`, or an ancestor’s whole name. On a tie, more literal characters beat fewer (`*` and `?` don’t count), and then an ancestor beats a glob. So with `orders*=debug, *.payment=error`, `orders.payment` logs from debug.
-4. More filters beats fewer: the filters of the field block.
+4. More filters beats fewer: the filters of the field block. Each directive pattern counts as one filter.
 5. Later definition beats earlier (after concatenation).
 
-In short: a rule that looks at the record’s content (a field filter) beats any rule that only names a channel. Within each kind, the most specific channel wins, then the most filters, then the later rule.
+In short: a rule that looks at the record’s content (a field filter or a directive pattern) beats any rule that only names a channel. Within each kind, the most specific channel wins, then the most filters, then the later rule. So `*~"User"=off` drops `User` messages of `app` even with `app=debug`; `app~"User"=debug` lets them through again, and only `!~"User"` drops them without exception.
+
+```bash
+LOG_STDERR='warning, app=info, *~"User"=off, app~"User"=debug, app{uid=1}~"User"=error'
+```
+
+| Record (debug) | Winning rule | Why |
+| --- | --- | --- |
+| `app`, “Saved” | `app=info` | No filtered rule matches; exact channel |
+| `app`, “User 5”, uid 2 | `app~"User"=debug` | Both filtered rules match; exact channel beats `*` |
+| `app`, “User 5”, uid 1 | `app{uid=1}~"User"=error` | Same channel; two filters beat one |
+| `runtime`, “User 5” | `*~"User"=off` | The only rule that matches |
 
 The default applies only when no rule matches. Post-filtering follows from rule 5: `off,@audit,content=off` drops `content`, a member of `@audit`.
 
@@ -273,13 +293,18 @@ The default applies only when no rule matches. Post-filtering follows from rule 
 A veto is an item `!` followed by channel names: `!runtime`, `!runtime|cron*`, `!"legacy/import"`. It drops every record of those channels from that sink, after rule selection and regardless of rule specificity. `runtime=off` only sets the rule for `runtime`, and a filtered rule such as `*{request_id=abc}=debug` can still pass a `runtime` record; `!runtime` cannot be overridden. Names match as in rules: globs, quoted names, and with a hierarchy separator the descendants too, so `!orders` also drops `orders.payment`. A group is not a channel: `!@noise` is `E_INVALID_ITEM`.
 
 - Several vetoes act as OR: any one drops the record.
-- Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`), and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
-- With the Fields profile, a veto MAY add a field block after its names, or have only a field block; it then drops only the records that match it: `!app{uid=1}`, `!{status>=500}` (see the Fields chapter).
+- Vetoes carry no level (`!runtime=debug` is `E_INVALID_ITEM`) and no directive pattern, and MUST NOT appear in group definitions (`E_VETO_IN_GROUP`).
+- With the Fields profile, a veto MAY add a field block after its names, or have only a field block; it then drops only the records that match it: `!app{uid=1}`, `!{status>=500}` (see the Fields chapter). With the Patterns profile, `!~P` drops records whose template matches (see the Patterns chapter).
 - A veto that only names channels needs nothing but the channel. `mayAllow` MUST take it into account, and it MUST NOT make a filter need a record.
 
-The vetoes of a sink are those in its directives: its own and `*` sections in `LOG`, or `LOG_<SINK>`.
+The vetoes of a sink are the union of the following; items 2 to 4 exist only with the Patterns profile:
 
-`LOG_<SINK>` replaces the sink’s directive including its vetoes from `LOG`.
+1. every veto in the sink’s directives (its own and `*` sections in `LOG`, or `LOG_<SINK>`);
+2. one veto per exclude variable, dropping records whose template matches its pattern: `LOG_EXCLUDE`, every `LOG_EXCLUDE_<NAME>`, `LOG_<SINK>_EXCLUDE` and every `LOG_<SINK>_EXCLUDE_<NAME>`;
+3. per scope (global, and this sink) one veto over all include variables of that scope, dropping records whose template matches none of them: a record must match at least one include of each scope that has includes;
+4. the pattern items in those directives, including those that referenced groups add: each `!~P` is a veto, while every `~P` joins this sink’s include veto from the previous item.
+
+`LOG_<SINK>` replaces the sink’s directive including its vetoes from `LOG`; the include and exclude variables always add to the result.
 
 |  | Rule `runtime=off` | Veto `!runtime` |
 | --- | --- | --- |
