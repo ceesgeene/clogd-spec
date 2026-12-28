@@ -70,4 +70,3 @@ The [README](../README.md#this-repository) shows the repository layout.
 - Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/schema.json`.
 
 The schema is [`conformance/schema.json`](../conformance/schema.json) and the build script [`conformance/build.py`](../conformance/build.py). The packages live in [`packages/`](../packages/), with their manifests at the repository root.
-     *:!~"^Deprecated";
