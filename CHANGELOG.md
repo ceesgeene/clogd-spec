@@ -11,6 +11,28 @@ change the meaning of a value.
 
 ### Added
 
+- Conformance profiles. Core is required; the extended profiles Fields, Patterns and Spans are
+  optional, and conformance is per profile. Every implementation parses the full grammar and
+  reports what needs a profile it lacks as `E_UNSUPPORTED`; in Block mode a sink that would
+  lose a veto, pattern item or include or exclude variable is not built. Vectors may set
+  `implements`, and vectors of a profile live in their own file.
+- Fields: field blocks after a target (`app{uid=1}=debug`) and in vetoes (`!{type=x}`), with
+  presence, values and globs, numeric ranges and order, regexes and `?` for a missing field.
+  `E_INVALID_FIELD_BLOCK` and `E_INVALID_FIELD_FILTER`. Records in vectors may give `message`
+  and `fields`.
+- Regexes use the RE2-compatible subset by default, else `E_INVALID_REGEX`. A native dialect,
+  set in code, MAY be offered; the opt-in lint then reports `W_NONPORTABLE_REGEX`. Vectors may
+  set `regex: native`.
+- Rule selection: a rule with conditions beats any rule without, and more filters beat fewer,
+  before the later rule wins.
+- Patterns on the record's template: pattern items `~P` and `!~P`, directive patterns
+  `T~P=level`, Rust's `/regex` suffix, and the include and exclude variables
+  `LOG_[<SINK>_]INCLUDE[_<NAME>]` and `LOG_[<SINK>_]EXCLUDE[_<NAME>]`, the only variables found
+  by prefix. `include` and `exclude` are reserved sink names. Records in vectors may give
+  `template`.
+- Spans: span blocks `[name]`, `[name{…}]` and `[{…}]` after a target and in vetoes, tested
+  against the spans around a record, innermost first. Records in vectors may give `spans`.
+- The packages publish the fields, patterns and spans vectors.
 - The Python package ships `py.typed`, so type checkers use its annotations.
 
 ## [0.1.0] - 2026-12-24
