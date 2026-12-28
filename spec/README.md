@@ -2,7 +2,7 @@
 
 Read the chapters in this order:
 
-1. [Introduction](introduction.md): overview and background
+1. [Introduction](introduction.md): overview, background and profiles
 2. [Core](core.md): variables, grammar, resolution and semantics
 3. [Reference](reference.md): diagnostics and conformance
 

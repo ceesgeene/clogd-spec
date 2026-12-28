@@ -1,6 +1,6 @@
 # Reference
 
-Diagnostics and conformance vectors.
+Diagnostics and conformance vectors for all profiles.
 
 ## Diagnostics
 
@@ -8,7 +8,7 @@ Diagnostics carry a stable code, the variable and the offending text. Messages a
 
 ### What errors do
 
-A configuration with an error (an `E_` diagnostic) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer two other modes, chosen in code or deployment configuration and never by a variable under the prefix:
+A configuration with an error (an `E_` diagnostic, `E_UNSUPPORTED` included) MUST be refused by default: the implementation reports every diagnostic and builds no sink, for example by throwing. Warnings (`W_`) never refuse a configuration. Implementations MAY offer two other modes, chosen in code or deployment configuration and never by a variable under the prefix:
 
 - **Block:** what is invalid is dropped with its diagnostic, but a sink is not built when it would lose a filter that keeps records out: a veto. Other errors only drop what they are about.
 - **Drop:** what is invalid is dropped with its diagnostic, and every sink is built.
@@ -26,6 +26,7 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 | `E_UNKNOWN_GROUP` | `@name` has no definition | Reference dropped |
 | `E_RECURSIVE_GROUP` | A group contains itself, directly or indirectly | Reference dropped |
 | `E_VETO_IN_GROUP` | A group definition contains a veto | Item dropped |
+| `E_UNSUPPORTED` | An item, block or variable needs a profile the implementation does not implement | Item or variable dropped; when it is a veto, the sink is not built |
 | `E_SECTION_NO_KEY` | A `LOG` section has no `:` | Section dropped |
 | `E_SECTION_EMPTY_KEY` | An empty key in a section | Section dropped |
 | `E_SECTION_MIXED_KEYS` | A section mixes sink and group keys | Section dropped |
@@ -36,7 +37,7 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 
 ## Conformance
 
-An implementation conforms when it passes the shared test vectors for the spec version it declares. Vectors are written in YAML and published as JSON (see Files, JSON and the schema); each gives a profile (`core`), an environment, a sink, records and the expected outcome.
+An implementation conforms to a profile when it passes the shared test vectors of that profile and of the profiles it requires, for the spec version it declares. Vectors are written in YAML and published as JSON (see Files, JSON and the schema); each gives a profile, an environment, a sink, records and the expected outcome. A runner skips vectors whose profile the implementation does not declare, and runs the vectors that set `implements` only against implementations that declare exactly those profiles.
 
 The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML file per profile with the built JSON next to it. A vector looks like this:
 
@@ -54,7 +55,7 @@ The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML f
     - { channel: runtime, level: error,     expect: false }
 ```
 
-Every vector sets `profile` (`core` for now). A vector MAY also set `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
+Every vector sets `profile` (`core` for now). A vector MAY also set `implements` (the exact profiles the implementation must declare; for testing `E_UNSUPPORTED`), `context` (no context when absent) and `separator` (flat channels when absent), `on_error` (`throw`, `block` or `drop`; `throw` when absent, so a vector with an error and no `on_error` expects the configuration to be refused, with exactly its diagnostics), list `sinks` to check the active set, `diagnostics` to check what is reported, `effective` to check a sink’s directives, and give `cases`: records with a `channel` and a `level`, and whether they pass (`expect`).
 
 A runner also checks, for every vector, that loading each configuration export (`effective`, `expanded` and `compact`, see From a map, and back) again with the same settings gives the same active sinks, the same directives per sink and per group, and the same diagnostics. `expanded` and `compact` are written from what was parsed, so a `LOG` section without a usable key (`E_SECTION_*`) and an invalid `LOG_LEVEL` leave nothing behind there; those diagnostics are left out of the comparison for those two configuration exports. For a refused configuration, the configuration exports are made from the same variables loaded with `drop`, and each must be refused with the same diagnostics, apart from those left out.
 

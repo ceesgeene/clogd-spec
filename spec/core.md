@@ -1,6 +1,6 @@
 # Core
 
-This chapter defines the variables, the grammar, how values resolve, and what levels, channels and rules mean. The Introduction chapter has the overview and the conventions.
+Profile: **Core**, required of every implementation. This chapter defines the variables, the grammar every profile shares, how values resolve, and what levels, channels and rules mean. The Introduction chapter has the overview, the conventions and the list of profiles.
 
 ## Variables
 

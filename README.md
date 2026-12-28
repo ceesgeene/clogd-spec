@@ -32,6 +32,16 @@ names; in conversation, "log directives" is fine. It is not a daemon, and it is
 unrelated to CLEF (Serilog's Compact Log Event Format): CLEF defines what a log
 event looks like, CLOGD decides which events reach which sink.
 
+## Profiles
+
+Every implementation implements Core; the extended profiles are optional.
+All of them parse the full grammar, so a value never parses differently between
+implementations; a missing profile reports `E_UNSUPPORTED`.
+
+| Profile  | Requires | Adds |
+| -------- | -------- | ---- |
+| Core     | —        | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes `!name`, error handling |
+
 ## This repository
 
 ```
@@ -41,7 +51,7 @@ clogd-spec/
 │   └── grammar.ebnf      the grammar, ISO/IEC 14977 EBNF (normative)
 ├── conformance/
 │   ├── vectors/
-│   │   ├── core.yaml     the conformance vectors
+│   │   ├── core.yaml     the conformance vectors, one file per profile
 │   │   └── core.json     built from the YAML; what runners read
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── schema.json       JSON Schema of a vector file
@@ -61,10 +71,11 @@ Where the grammar and the text differ, `spec/grammar.ebnf` wins.
 
 Each vector sets environment variables, then checks the diagnostics, the active
 sinks, the effective directives and whether given records pass. An
-implementation conforms when it passes every vector. A runner also loads each
+implementation conforms to a profile when it passes every vector labelled with
+that profile and with the profiles it requires. A runner also loads each
 configuration export (effective, expanded and compact) and checks that it
-gives the same result. `conformance/schema.json` describes every key;
-every file in `conformance/vectors/` is a vector file.
+gives the same result. `conformance/schema.json` describes every key; every
+file in `conformance/vectors/` is a vector file.
 
 ```yaml
 - name: level range splits stdout and stderr

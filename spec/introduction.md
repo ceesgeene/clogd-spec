@@ -34,8 +34,22 @@ CLOGD (Compact Log Directives) is a framework-agnostic specification for configu
 
 **OpenTelemetry.** CLOGD complements OpenTelemetry and does not compete with it. OpenTelemetry’s [environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) choose exporters, not routes: `OTEL_LOGS_EXPORTER` names the logs exporter (`otlp`, `console` or `none`), and `OTEL_LOG_LEVEL` sets the level of the SDK’s own internal logger, not of application logs. Its [declarative configuration](https://opentelemetry.io/blog/2026/stable-declarative-config/), pointed to by `OTEL_CONFIG_FILE`, configures SDK pipelines from a YAML file, without a directive language per channel. The OpenTelemetry Collector filters and routes after export, once records have left the process; CLOGD decides inside the process, before a record reaches a sink. They combine: an OTLP exporter can be one CLOGD sink and CLOGD levels are OpenTelemetry severity numbers (1–24).
 
-**Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels.
+**Lightweight by design.** Logging runs on every request and in every hot loop, so the standard must stay cheap. Configuration is parsed once, at startup. Deciding whether a record passes is a level comparison for most channels. That is why the Core profile exists: channel levels, groups and contexts cover most needs, Core is small enough to implement from this spec and its vectors, and it costs nothing it does not use. Extended profiles add what only some applications need, and only those applications pay for it.
 
 **How it is made.** The specification comes first and is the reference. Shared conformance vectors, published as JSON, test every implementation the same way, and implementations in several languages keep the design honest.
 
 **What CLOGD is not.** Not a log format (that is CLEF or OTLP), not a transport, not a collector, and not a daemon. It decides which records reach which sink; how a sink writes them is up to the implementation and its adapters.
+
+## Profiles
+
+CLOGD has conformance profiles: Core, which every implementation has, and the **extended profiles**, every profile besides Core. Each has its own chapter in this spec; diagnostics and conformance vectors for all of them are in the Reference chapter.
+
+| Profile | Requires | Adds |
+| --- | --- | --- |
+| Core | — | variables, sinks, sections, context, levels and level ranges, channels and globs, groups, rule selection, channel vetoes !name, error handling |
+
+- An implementation MUST implement Core and declares which extended profiles it implements.
+- The grammar is the same for every profile: every implementation parses the full grammar, so a value never parses differently between implementations; it can only mean less.
+- An item, block or variable that needs a profile the implementation lacks is reported as `E_UNSUPPORTED`. Like every error, it refuses the configuration by default (see What errors do in the Reference chapter). Where errors are dropped instead, a dropped rule can make a sink log more or less than intended; a rule only shifts verbosity, so the sink is still built.
+- A veto that the implementation cannot honour exists to keep records out, often for privacy or cost. In Block mode, the sink it belongs to is not built (`E_UNSUPPORTED`); other sinks are unaffected.
+- Conformance is per profile: an implementation conforms to a profile when it passes the vectors labelled with that profile and with the profiles it requires (see Conformance in the Reference chapter).

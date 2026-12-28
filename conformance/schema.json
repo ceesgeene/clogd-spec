@@ -12,6 +12,7 @@
       "properties": {
         "name": { "type": "string", "minLength": 1 },
         "profile": { "$ref": "#/$defs/profile" },
+        "implements": { "type": "array", "items": { "$ref": "#/$defs/profile" }, "minItems": 1, "uniqueItems": true },
         "env": { "type": "object", "additionalProperties": { "type": "string" } },
         "context": { "type": "string" },
         "on_error": { "enum": ["throw", "block", "drop"], "description": "what errors do; throw when absent" },
