@@ -35,6 +35,12 @@ change the meaning of a value.
 - The packages publish the fields, patterns and spans vectors.
 - The Python package ships `py.typed`, so type checkers use its annotations.
 
+### Changed
+
+- The schema is now `conformance/vectors.schema.json`, and its `$id` follows the repository
+  layout: `https://clogd.github.io/spec/0.2/conformance/vectors.schema.json`. The packages'
+  `schema()` is unchanged; the file inside them moves with it.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

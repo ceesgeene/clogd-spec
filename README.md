@@ -63,7 +63,7 @@ clogd-spec/
 │   │   ├── core.json     built from the YAML; what runners read
 │   │   └── …             fields, patterns, spans
 │   ├── build.py          YAML → JSON, with a lint and the schema check
-│   └── schema.json       JSON Schema of a vector file
+│   └── vectors.schema.json  JSON Schema of a vector file
 ├── packages/             php/, js/, rust/, python/, java/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
@@ -83,7 +83,7 @@ sinks, the effective directives and whether given records pass. An
 implementation conforms to a profile when it passes every vector labelled with
 that profile and with the profiles it requires. A runner also loads each
 configuration export (effective, expanded and compact) and checks that it
-gives the same result. `conformance/schema.json` describes every key; every
+gives the same result. `conformance/vectors.schema.json` describes every key; every
 file in `conformance/vectors/` is a vector file.
 
 ```yaml

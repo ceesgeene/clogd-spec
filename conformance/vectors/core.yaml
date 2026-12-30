@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schema.json
+# yaml-language-server: $schema=../vectors.schema.json
 
 - name: group levels with post-filter
   profile: core

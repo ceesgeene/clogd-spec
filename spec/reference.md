@@ -72,9 +72,9 @@ The [README](../README.md#this-repository) shows the repository layout.
 - YAML 1.1 parsers read a bare `off`, `on`, `yes` or `no` as a boolean, so the lint rejects a boolean anywhere but `expect` and record `fields`: quote such values.
 - `conformance/build.py` writes the JSON; `conformance/build.py --check` fails in CI when a JSON file is missing or differs from its YAML, when the lint finds a boolean, or when a vector breaks the schema.
 - The schema rejects unknown keys, so a typo such as `expects:` fails instead of being ignored.
-- Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/schema.json`.
+- Every file in `conformance/vectors/` is a vector file; the schema sits one level up, as `conformance/vectors.schema.json`.
 
-The schema is [`conformance/schema.json`](../conformance/schema.json) and the build script [`conformance/build.py`](../conformance/build.py). The packages live in [`packages/`](../packages/), with their manifests at the repository root.
+The schema is [`conformance/vectors.schema.json`](../conformance/vectors.schema.json) and the build script [`conformance/build.py`](../conformance/build.py). The packages live in [`packages/`](../packages/), with their manifests at the repository root.
 
 ## Examples
 

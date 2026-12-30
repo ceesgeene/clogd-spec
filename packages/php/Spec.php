@@ -6,7 +6,7 @@ namespace Clogd;
 
 /**
  * The CLOGD conformance vectors, built from conformance/vectors/*.yaml by conformance/build.py, for implementations'
- * tests. Each vector file is a JSON array of vectors, as conformance/schema.json describes them.
+ * tests. Each vector file is a JSON array of vectors, as conformance/vectors.schema.json describes them.
  */
 final class Spec
 {
@@ -26,7 +26,7 @@ final class Spec
     /** The JSON Schema of a vector file. */
     public static function schema(): string
     {
-        return self::read('conformance/schema.json');
+        return self::read('conformance/vectors.schema.json');
     }
 
     /** The grammar, ISO/IEC 14977 EBNF. */

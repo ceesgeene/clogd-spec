@@ -31,8 +31,8 @@ jobs:
           cargo=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
           python=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
           maven=$(sed -n 's|^    <version>\(.*\)</version>$|\1|p' packages/java/pom.xml | head -n 1)
-          schema=$(sed -n 's|^  "\$id": "https://clogd.github.io/spec/\(.*\)/schema.json",$|\1|p' conformance/schema.json)
-          echo "package.json=$npm Cargo.toml=$cargo pyproject.toml=$python pom.xml=$maven schema.json=$schema"
+          schema=$(sed -n 's|^  "\$id": "https://clogd.github.io/spec/\(.*\)/conformance/vectors.schema.json",$|\1|p' conformance/vectors.schema.json)
+          echo "package.json=$npm Cargo.toml=$cargo pyproject.toml=$python pom.xml=$maven vectors.schema.json=$schema"
           for v in "$npm" "$cargo" "$python" "$maven"; do
             if [ -z "$v" ] || [ "$v" != "$npm" ]; then echo "The versions differ, or one was not found." >&2; exit 1; fi
           done
@@ -48,7 +48,7 @@ jobs:
           LICENSE
           README.md
           composer.json
-          conformance/schema.json
+          conformance/vectors.schema.json
           conformance/vectors/core.json
           conformance/vectors/fields.json
           conformance/vectors/patterns.json

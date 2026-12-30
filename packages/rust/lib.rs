@@ -1,5 +1,5 @@
 //! The CLOGD conformance vectors, built from `conformance/vectors/*.yaml` by `conformance/build.py`, for implementations'
-//! tests. Each vector file is a JSON array of vectors, as `conformance/schema.json` describes them.
+//! tests. Each vector file is a JSON array of vectors, as `conformance/vectors.schema.json` describes them.
 
 /// The vector files, in name order.
 pub const VECTOR_FILES: &[&str] = &["core.json", "fields.json", "patterns.json", "spans.json"];
@@ -18,7 +18,7 @@ pub fn vectors() -> &'static [(&'static str, &'static str)] {
 
 /// The JSON Schema of a vector file.
 pub fn schema() -> &'static str {
-    include_str!("../../conformance/schema.json")
+    include_str!("../../conformance/vectors.schema.json")
 }
 
 /// The grammar, ISO/IEC 14977 EBNF.

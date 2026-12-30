@@ -55,7 +55,7 @@
                 <targetPath>clogd/spec/conformance</targetPath>
                 <includes>
                     <include>vectors/*.json</include>
-                    <include>schema.json</include>
+                    <include>vectors.schema.json</include>
                 </includes>
             </resource>
             <resource>

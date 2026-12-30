@@ -19,7 +19,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).parents[1]
-SCHEMA = json.loads((ROOT / "conformance" / "schema.json").read_text())
+SCHEMA = json.loads((ROOT / "conformance" / "vectors.schema.json").read_text())
 
 
 def lint(node, path):
