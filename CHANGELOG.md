@@ -33,6 +33,8 @@ change the meaning of a value.
 - Spans: span blocks `[name]`, `[name{…}]` and `[{…}]` after a target and in vetoes, tested
   against the spans around a record, innermost first. Records in vectors may give `spans`.
 - The packages publish the fields, patterns and spans vectors.
+- Implementations state the spec version and profiles they implement, and MAY expose them in
+  code (`clogd 0.2 core+fields+patterns+spans`).
 - The Python package ships `py.typed`, so type checkers use its annotations.
 
 ### Changed

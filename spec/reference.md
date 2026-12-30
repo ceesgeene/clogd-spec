@@ -43,6 +43,8 @@ Refusing suits a configuration read at startup: a refused configuration stops a 
 
 An implementation conforms to a profile when it passes the shared test vectors of that profile and of the profiles it requires, for the spec version it declares. Vectors are written in YAML and published as JSON (see Files, JSON and the schema); each gives a profile, an environment, a sink, records and the expected outcome. A runner skips vectors whose profile the implementation does not declare, and runs the vectors that set `implements` only against implementations that declare exactly those profiles.
 
+An implementation states the spec version and the profiles it implements in its documentation. It MAY also expose them in code, as the spec’s major and minor version and the profile names in the order of the profile table, for example `clogd 0.2 core+fields+patterns+spans`, so a program can report what its logging configuration understands.
+
 The vectors are in [`conformance/vectors/`](../conformance/vectors/), one YAML file per profile with the built JSON next to it. A vector looks like this:
 
 ```yaml
