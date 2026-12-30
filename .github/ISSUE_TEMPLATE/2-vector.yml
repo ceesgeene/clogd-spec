@@ -1,0 +1,23 @@
+name: Conformance vector disagreement
+description: A conformance vector expects something the spec does not say.
+title: "Vector: "
+body:
+  - type: input
+    id: vector
+    attributes:
+      label: Vector
+      description: The file and the vector's name.
+      placeholder: conformance/vectors/core.yaml, "a trailing separator makes no descendant"
+    validations:
+      required: true
+  - type: textarea
+    id: disagreement
+    attributes:
+      label: What the vector expects, and what the spec says
+      description: Quote or link the part of the spec.
+    validations:
+      required: true
+  - type: input
+    id: implementations
+    attributes:
+      label: Implementations affected

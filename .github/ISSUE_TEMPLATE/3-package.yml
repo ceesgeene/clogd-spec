@@ -1,0 +1,17 @@
+name: Package problem
+description: A spec package (Packagist, npm, crates.io, PyPI, Go, Maven) is missing files, has the wrong version or breaks its API.
+title: "Package: "
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      placeholder: "@clogd/spec 0.2.0"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true

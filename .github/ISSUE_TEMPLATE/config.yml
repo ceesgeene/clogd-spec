@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug in an implementation
+    url: https://github.com/clogd
+    about: Open it in that implementation's repository, such as clogd-php or clogd-rust.
+  - name: Read the specification
+    url: https://clogd.github.io/spec/
+    about: The current version of the CLOGD specification.
+  - name: Report a security vulnerability
+    url: https://github.com/clogd/.github/blob/main/SECURITY.md
+    about: Report it privately through the repository's Security tab, not as an issue.
