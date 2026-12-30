@@ -30,7 +30,8 @@ Simple values read like Rust's `RUST_LOG` (`info,my_crate=debug`,
 groups, multiple names with `|`, glob channels, field filters with regexes, vetoes and
 pattern items. Levels are OpenTelemetry severity numbers.
 
-> **Status:** 0.2.0-draft. The syntax may still change.
+> **Status:** 0.2.0. The syntax may still change. Read it at
+> [clogd.github.io/spec/0.2](https://clogd.github.io/spec/0.2/).
 
 CLOGD is pronounced like "clogged" and written CLOGD, or `clogd` in package
 names; in conversation, "log directives" is fine. It is not a daemon, and it is
