@@ -4,10 +4,15 @@ name: Release
 # workflow and the release environment (trusted publishing), so no tokens are stored. Packagist, the
 # Go module proxy and JitPack pick up the tag themselves. A version that is already on a registry,
 # published by hand or by an earlier run, is skipped with a warning, so a failed release can be re-run.
+#
+# The repository variable PUBLISH_TO lists the registries to publish to, comma-separated:
+# npm,crates,pypi. A registry that is not listed is skipped. To publish a released version to a
+# registry later, list it and run this workflow by hand on the version's tag (Use workflow from).
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions: {}
 
@@ -33,6 +38,10 @@ jobs:
         shell: sh
         run: |
           set -eu
+          case $GITHUB_REF in
+            refs/tags/v*) ;;
+            *) echo "Run this workflow on a version tag, not on $GITHUB_REF." >&2; exit 1 ;;
+          esac
           version=${GITHUB_REF_NAME#v}
           check() { # output, registry, URL that answers 200 for a published version and 404 otherwise
             status=$(curl -sS -o /dev/null -w '%{http_code}' -A 'clogd-spec release (https://github.com/clogd/clogd-spec)' "$3")
@@ -51,7 +60,7 @@ jobs:
   npm:
     name: npm
     needs: [ci, published]
-    if: needs.published.outputs.npm == 'false'
+    if: contains(format(',{0},', vars.PUBLISH_TO), ',npm,') && needs.published.outputs.npm == 'false'
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -70,7 +79,7 @@ jobs:
   crates:
     name: crates.io
     needs: [ci, published]
-    if: needs.published.outputs.crates == 'false'
+    if: contains(format(',{0},', vars.PUBLISH_TO), ',crates,') && needs.published.outputs.crates == 'false'
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -88,7 +97,7 @@ jobs:
   pypi:
     name: PyPI
     needs: [ci, published]
-    if: needs.published.outputs.pypi == 'false'
+    if: contains(format(',{0},', vars.PUBLISH_TO), ',pypi,') && needs.published.outputs.pypi == 'false'
     runs-on: ubuntu-latest
     environment: release
     permissions:
