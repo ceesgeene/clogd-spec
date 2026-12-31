@@ -65,7 +65,7 @@ clogd-spec/
 │   │   └── …             fields, patterns, spans
 │   ├── build.py          YAML → JSON, with a lint and the schema check
 │   └── vectors.schema.json  JSON Schema of a vector file
-├── packages/             php/, js/, rust/, python/, java/: the language packages
+├── packages/             java/, js/, php/, python/, rust/: the language packages
 ├── composer.json, package.json, Cargo.toml, pyproject.toml
 │                         their manifests, which the tools need at the root
 ├── go.mod, spec.go       the Go module, which embeds from the root
@@ -109,12 +109,15 @@ one as a dev-dependency and run every vector:
 
 | Language   | Install | Use |
 | ---------- | ------- | --- |
-| PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
-| JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
-| Rust       | `clogd-spec = "0.1"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
-| Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
 | Go         | `go get github.com/clogd/clogd-spec` | `clogdspec.Vectors()` |
 | Java       | `io.github.clogd:clogd-spec`, test scope | `ClogdSpec.vectors()` |
+| JavaScript | `npm install --save-dev @clogd/spec` | `import { vectors } from '@clogd/spec'` |
+| PHP        | `composer require --dev clogd/spec` | `Clogd\Spec::vectors()` |
+| Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
+| Rust       | `clogd-spec = "0.2"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
+
+The Java package is not on Maven Central yet; until it is, JitPack builds it from the tag
+as `com.github.clogd:clogd-spec`.
 
 ```rust
 for (file, json) in clogd_spec::vectors() {
@@ -124,11 +127,15 @@ for (file, json) in clogd_spec::vectors() {
 
 ## Implementations
 
-| Language | Packages | Status |
-| -------- | -------- | ------ |
-| PHP      | `clogd/core` (Core), `clogd/extended` (Fields, Patterns, Spans) | in development |
-| Rust     | `clogd`, and `clogd-log` for the `log` crate | in development |
-| JavaScript, Python, Go, Java | — | designed |
+Released implementations, each with all four profiles:
+
+| Language   | Repository | Packages |
+| ---------- | ---------- | -------- |
+| JavaScript | [clogd-js](https://github.com/clogd/clogd-js) | `@clogd/core`, `@clogd/extended` |
+| PHP        | [clogd-php](https://github.com/clogd/clogd-php) | `clogd/core`, `clogd/extended` |
+
+Go, Java, Python and Rust follow; [clogd.github.io](https://clogd.github.io/) lists every
+implementation as it is released.
 
 ## Contributing
 
