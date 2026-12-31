@@ -131,11 +131,14 @@ Released implementations, each with all four profiles:
 
 | Language   | Repository | Packages |
 | ---------- | ---------- | -------- |
+| Go         | [clogd-go](https://github.com/clogd/clogd-go) | `github.com/clogd/clogd-go`, with `clogdslog` |
 | JavaScript | [clogd-js](https://github.com/clogd/clogd-js) | `@clogd/core`, `@clogd/extended` |
 | PHP        | [clogd-php](https://github.com/clogd/clogd-php) | `clogd/core`, `clogd/extended` |
+| Python     | [clogd-python](https://github.com/clogd/clogd-python) | `clogd`, with `clogd.stdlib` |
+| Rust       | [clogd-rust](https://github.com/clogd/clogd-rust) | `clogd`, `clogd-log` |
 
-Go, Java, Python and Rust follow; [clogd.github.io](https://clogd.github.io/) lists every
-implementation as it is released.
+Java follows; [clogd.github.io](https://clogd.github.io/) lists every implementation as it is
+released.
 
 ## Contributing
 
