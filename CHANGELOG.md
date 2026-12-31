@@ -9,6 +9,10 @@ change the meaning of a value.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-31
+
+No change to the specification or the vectors.
+
 ### Changed
 
 - The Java package is published to Maven Central as `io.github.clogd:clogd-spec`, with sources,
@@ -97,6 +101,7 @@ change the meaning of a value.
   configuration export loads back to the same configuration. Exports can mask secret options.
 - The vectors, the schema and the grammar are published as packages with one API: `clogd/spec` on Packagist, `@clogd/spec` on npm, the `clogd-spec` crate, the `clogd-spec` Python package, the Go module `github.com/clogd/clogd-spec` and the Java artifact `io.github.clogd:clogd-spec`.
 
-[Unreleased]: https://github.com/clogd/clogd-spec/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/clogd/clogd-spec/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/clogd/clogd-spec/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/clogd/clogd-spec/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/clogd/clogd-spec/releases/tag/v0.1.0
