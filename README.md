@@ -127,18 +127,18 @@ for (file, json) in clogd_spec::vectors() {
 
 ## Implementations
 
-Released implementations, each with all four profiles:
+The implementations, each with all four profiles:
 
 | Language   | Repository | Packages |
 | ---------- | ---------- | -------- |
 | Go         | [clogd-go](https://github.com/clogd/clogd-go) | `github.com/clogd/clogd-go`, with `clogdslog` |
+| Java       | [clogd-java](https://github.com/clogd/clogd-java) | `io.github.clogd:clogd` |
 | JavaScript | [clogd-js](https://github.com/clogd/clogd-js) | `@clogd/core`, `@clogd/extended` |
 | PHP        | [clogd-php](https://github.com/clogd/clogd-php) | `clogd/core`, `clogd/extended` |
 | Python     | [clogd-python](https://github.com/clogd/clogd-python) | `clogd`, with `clogd.stdlib` |
 | Rust       | [clogd-rust](https://github.com/clogd/clogd-rust) | `clogd`, `clogd-log` |
 
-Java follows; [clogd.github.io](https://clogd.github.io/) lists every implementation as it is
-released.
+[clogd.github.io](https://clogd.github.io/) lists them as well.
 
 ## Contributing
 
