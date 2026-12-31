@@ -168,3 +168,6 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - run: mvn -B -f packages/java/pom.xml verify
+      # The release profile as the Release workflow runs it, without signing or uploading.
+      - if: matrix.java == '21'
+        run: mvn -B -f packages/java/pom.xml -P release -Dgpg.skip verify

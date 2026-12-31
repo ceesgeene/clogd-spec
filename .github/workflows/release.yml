@@ -2,11 +2,12 @@ name: Release
 
 # A version tag publishes the packages, after the full CI run passes. The registries trust this
 # workflow and the release environment (trusted publishing), so no tokens are stored. Packagist, the
-# Go module proxy and JitPack pick up the tag themselves. A version that is already on a registry,
+# Go module proxy pick up the tag themselves; Maven Central takes the token and the signing key from
+# the release environment's secrets. A version that is already on a registry,
 # published by hand or by an earlier run, is skipped with a warning, so a failed release can be re-run.
 #
 # The repository variable PUBLISH_TO lists the registries to publish to, comma-separated:
-# npm,crates,pypi. A registry that is not listed is skipped. To publish a released version to a
+# npm,crates,pypi,maven. A registry that is not listed is skipped. To publish a released version to a
 # registry later, list it and run this workflow by hand on the version's tag (Use workflow from).
 
 on:
@@ -33,6 +34,7 @@ jobs:
       npm: ${{ steps.check.outputs.npm }}
       crates: ${{ steps.check.outputs.crates }}
       pypi: ${{ steps.check.outputs.pypi }}
+      maven: ${{ steps.check.outputs.maven }}
     steps:
       - id: check
         shell: sh
@@ -56,6 +58,7 @@ jobs:
           check npm npm "https://registry.npmjs.org/@clogd%2fspec/$version"
           check crates crates.io "https://crates.io/api/v1/crates/clogd-spec/$version"
           check pypi PyPI "https://pypi.org/pypi/clogd-spec/$version/json"
+          check maven 'Maven Central' "https://repo1.maven.org/maven2/io/github/clogd/clogd-spec/$version/clogd-spec-$version.pom"
 
   npm:
     name: npm
@@ -111,3 +114,28 @@ jobs:
       - run: python -m pip install build
       - run: python -m build
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  maven:
+    name: Maven Central
+    needs: [ci, published]
+    if: contains(format(',{0},', vars.PUBLISH_TO), ',maven,') && needs.published.outputs.maven == 'false'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_TOKEN
+      - run: mvn -B -f packages/java/pom.xml -P release deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

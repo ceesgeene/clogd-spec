@@ -9,6 +9,11 @@ change the meaning of a value.
 
 ## [Unreleased]
 
+### Changed
+
+- The Java package is published to Maven Central as `io.github.clogd:clogd-spec`, with sources,
+  Javadoc and signatures, instead of being built by JitPack.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

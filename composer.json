@@ -19,7 +19,7 @@
         "exclude": [
             "/conformance/build.py", "/conformance/vectors/*.yaml", "/spec/*.md", "/.editorconfig", "/.gitignore", "/.gitattributes", "/.github", "/CHANGELOG.md", "/renovate.json",
             "/packages/php/SpecTest.php", "/packages/js", "/packages/rust", "/packages/python", "/packages/java",
-            "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go", "/jitpack.yml"
+            "/package.json", "/Cargo.toml", "/pyproject.toml", "/go.mod", "/spec.go", "/spec_test.go"
         ]
     }
 }

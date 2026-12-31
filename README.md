@@ -116,8 +116,8 @@ one as a dev-dependency and run every vector:
 | Python     | `pip install clogd-spec` | `clogd_spec.vectors()` |
 | Rust       | `clogd-spec = "0.2"` under `[dev-dependencies]` | `clogd_spec::vectors()` |
 
-The Java package is not on Maven Central yet; until it is, JitPack builds it from the tag
-as `com.github.clogd:clogd-spec`.
+The Java package is on Maven Central from 0.2.1; 0.1.0 and 0.2.0 are only on JitPack, as
+`com.github.clogd:clogd-spec`.
 
 ```rust
 for (file, json) in clogd_spec::vectors() {
@@ -159,8 +159,8 @@ A release sets the same version in `Cargo.toml`, `package.json`,
 `pyproject.toml` and `packages/java/pom.xml`, then tags it (`v0.1.0`); Composer and Go
 take the version from the tag.
 The tag runs the release workflow: once CI passes, it publishes to the registries
-that the repository variable `PUBLISH_TO` lists (`npm,crates,pypi`). Packagist, the Go module
-proxy and JitPack pick up the tag themselves. To publish a released version to a registry
+that the repository variable `PUBLISH_TO` lists (`npm,crates,pypi,maven`). Packagist and the Go
+module proxy pick up the tag themselves. To publish a released version to a registry
 later, add it to `PUBLISH_TO` and run the workflow by hand on the version's tag.
 
 ## License
